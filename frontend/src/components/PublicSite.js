@@ -6,6 +6,22 @@ import axios from 'axios';
 const ImageSlider = ({ images, agencyName }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  // Safety check
+  if (!images || images.length === 0) {
+    return (
+      <div className="hero">
+        <div className="container">
+          <div className="hero-content">
+            <h1 className="hero-title">{agencyName || 'Villa Rental'}</h1>
+            <p className="hero-subtitle">
+              Des villas d'exception pour vos événements les plus mémorables
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   useEffect(() => {
     if (images.length > 1) {
       const interval = setInterval(() => {
