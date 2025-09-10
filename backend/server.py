@@ -563,7 +563,7 @@ async def upload_image(file: UploadFile = File(...), current_user = Depends(get_
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     
-    return {"filename": filename, "url": f"/uploads/{filename}"}
+    return {"filename": filename, "url": f"/api/uploads/{filename}"}
 
 # --- Public Routes (for client site) ---
 
