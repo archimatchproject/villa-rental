@@ -401,10 +401,21 @@ async def delete_agency(agency_id: str, current_user = Depends(get_current_user)
 @api_router.post("/agency/activate")
 async def activate_agency_account(activation_data: PasswordSetRequest):
     """Activate agency account with password"""
+    logger.info(f"Activation attempt with token: {activation_data.token[:20]}...")
+    
     agency = await db.agencies.find_one({"activation_token": activation_data.token})
     if not agency:
+        logger.error(f"No agency found with token: {activation_data.token[:20]}...")
+        # Check if already activated
+        activated_agency = await db.agencies.find_one({
+            "activation_token": {"$exists": False},
+            "is_active": True
+        })
+        if activated_agency:
+            logger.info("Agency might already be activated")
         raise HTTPException(status_code=400, detail="Invalid or expired token")
     
+    logger.info(f"Found agency: {agency['nom']} - {agency['email']}")
     password_hash = get_password_hash(activation_data.password)
     
     await db.agencies.update_one(
@@ -418,6 +429,7 @@ async def activate_agency_account(activation_data: PasswordSetRequest):
         }
     )
     
+    logger.info(f"Agency {agency['nom']} activated successfully")
     return {"message": "Account activated successfully"}
 
 @api_router.post("/agency/login", response_model=TokenResponse)
