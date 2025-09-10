@@ -170,8 +170,33 @@ const PlatformDashboard = () => {
     setSuccess('');
 
     try {
-      await axios.post('/platform/agencies', formData);
-      setSuccess('Agence créée avec succès ! Un email d\'activation a été envoyé.');
+      const response = await axios.post('/platform/agencies', formData);
+      const { agency, activation_link, is_simulation } = response.data;
+      
+      if (is_simulation && activation_link) {
+        setSuccess(
+          <div>
+            <div className="mb-4">Agence créée avec succès ! 🎉</div>
+            <div className="mb-2"><strong>Mode simulation activé</strong> - Voici le lien d'activation :</div>
+            <div className="bg-blue-50 p-3 rounded-lg border">
+              <a 
+                href={activation_link} 
+                className="text-blue-600 hover:text-blue-800 break-all text-sm"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {activation_link}
+              </a>
+            </div>
+            <div className="mt-2 text-sm text-slate-600">
+              Cliquez sur ce lien pour activer le compte de l'agence
+            </div>
+          </div>
+        );
+      } else {
+        setSuccess('Agence créée avec succès ! Un email d\'activation a été envoyé.');
+      }
+      
       setFormData({
         nom: '',
         admin_nom: '',
