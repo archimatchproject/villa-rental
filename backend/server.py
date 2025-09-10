@@ -713,11 +713,15 @@ async def upload_image(file: UploadFile = File(...), current_user = Depends(get_
 # --- Public Routes (for client site) ---
 
 @api_router.get("/public/agencies/{agency_id}", response_model=Agency)
-async def get_public_agency(agency_id: str):
+async def get_public_agency(agency_id: str, preview: bool = False):
     """Get agency public information"""
     agency = await db.agencies.find_one({"id": agency_id, "is_active": True})
     if not agency:
         raise HTTPException(status_code=404, detail="Agency not found")
+    
+    # Check if vitrine is published (unless it's a preview)
+    if not preview and not agency.get("is_vitrine_published", False):
+        raise HTTPException(status_code=404, detail="Vitrine not published")
     
     # Remove sensitive information
     agency.pop("password_hash", None)
