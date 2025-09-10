@@ -811,7 +811,7 @@ const VillaManagement = ({ agencyInfo }) => {
                         {villa.photos.slice(0, 3).map((photo, index) => (
                           <img
                             key={index}
-                            src={`${process.env.REACT_APP_BACKEND_URL}${photo}`}
+                            src={photo.startsWith('http') ? photo : `${process.env.REACT_APP_BACKEND_URL}${photo}`}
                             alt={villa.nom}
                             className="w-16 h-16 object-cover rounded"
                           />
