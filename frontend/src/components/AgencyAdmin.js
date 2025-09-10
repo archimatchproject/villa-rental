@@ -897,6 +897,149 @@ const ReservationManagement = ({ agencyInfo }) => {
 };
 
 const VitrineCustomization = ({ agencyInfo }) => {
+  const [activeTab, setActiveTab] = useState('general');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  
+  const [vitrineData, setVitrineData] = useState({
+    logo_url: agencyInfo?.logo_url || '',
+    slider_images: agencyInfo?.slider_images || [],
+    custom_message: agencyInfo?.custom_message || '',
+    custom_message_images: agencyInfo?.custom_message_images || [],
+    testimonials: agencyInfo?.testimonials || [],
+    footer_info: agencyInfo?.footer_info || {
+      description: '',
+      address: agencyInfo?.adresse || '',
+      phone: agencyInfo?.telephone || '',
+      email: agencyInfo?.email || '',
+      social_media: {
+        facebook: '',
+        instagram: '',
+        twitter: ''
+      }
+    },
+    contact_info: agencyInfo?.contact_info || {
+      description: '',
+      map_embed: '',
+      additional_info: ''
+    },
+    featured_villa_order: agencyInfo?.featured_villa_order || []
+  });
+
+  const [newTestimonial, setNewTestimonial] = useState({
+    client_name: '',
+    client_location: '',
+    rating: 5,
+    comment: '',
+    date: ''
+  });
+
+  const tabs = [
+    { id: 'general', label: 'Général', icon: '🏠' },
+    { id: 'slider', label: 'Slider', icon: '🖼️' },
+    { id: 'message', label: 'Message', icon: '💬' },
+    { id: 'testimonials', label: 'Avis Clients', icon: '⭐' },
+    { id: 'footer', label: 'Footer', icon: '📄' },
+    { id: 'contact', label: 'Contact', icon: '📧' }
+  ];
+
+  const handleSave = async () => {
+    setLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      await axios.put('/agency/vitrine', vitrineData);
+      setSuccess('Personnalisation sauvegardée avec succès !');
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Erreur lors de la sauvegarde');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleImageUpload = async (file, section) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await axios.post('/agency/upload-image', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      if (section === 'logo') {
+        setVitrineData(prev => ({ ...prev, logo_url: response.data.url }));
+      } else if (section === 'slider') {
+        setVitrineData(prev => ({ 
+          ...prev, 
+          slider_images: [...prev.slider_images, response.data.url] 
+        }));
+      } else if (section === 'message') {
+        setVitrineData(prev => ({ 
+          ...prev, 
+          custom_message_images: [...prev.custom_message_images, response.data.url] 
+        }));
+      }
+
+      setSuccess('Image uploadée avec succès !');
+    } catch (err) {
+      setError('Erreur lors de l\'upload de l\'image');
+    }
+  };
+
+  const addTestimonial = async () => {
+    if (!newTestimonial.client_name || !newTestimonial.comment) {
+      setError('Nom du client et commentaire sont requis');
+      return;
+    }
+
+    try {
+      const response = await axios.post('/agency/testimonials', newTestimonial);
+      setVitrineData(prev => ({
+        ...prev,
+        testimonials: [...prev.testimonials, response.data.testimonial]
+      }));
+      setNewTestimonial({
+        client_name: '',
+        client_location: '',
+        rating: 5,
+        comment: '',
+        date: ''
+      });
+      setSuccess('Avis client ajouté avec succès !');
+    } catch (err) {
+      setError('Erreur lors de l\'ajout de l\'avis');
+    }
+  };
+
+  const deleteTestimonial = async (testimonialId) => {
+    try {
+      await axios.delete(`/agency/testimonials/${testimonialId}`);
+      setVitrineData(prev => ({
+        ...prev,
+        testimonials: prev.testimonials.filter(t => t.id !== testimonialId)
+      }));
+      setSuccess('Avis supprimé avec succès !');
+    } catch (err) {
+      setError('Erreur lors de la suppression');
+    }
+  };
+
+  const removeImage = (index, section) => {
+    if (section === 'slider') {
+      setVitrineData(prev => ({
+        ...prev,
+        slider_images: prev.slider_images.filter((_, i) => i !== index)
+      }));
+    } else if (section === 'message') {
+      setVitrineData(prev => ({
+        ...prev,
+        custom_message_images: prev.custom_message_images.filter((_, i) => i !== index)
+      }));
+    }
+  };
+
   return (
     <div className="min-h-screen">
       <AgencyNavbar agencyInfo={agencyInfo} />
@@ -907,12 +1050,502 @@ const VitrineCustomization = ({ agencyInfo }) => {
           <p className="text-slate-600">Personnalisez l'apparence de votre site vitrine</p>
         </div>
 
-        <div className="card text-center py-12">
-          <div className="text-6xl mb-4">🎨</div>
-          <h3 className="card-title">Fonctionnalité en développement</h3>
-          <p className="text-slate-600">
-            La personnalisation de la vitrine sera bientôt disponible.
-          </p>
+        {error && <div className="alert alert-error mb-6">{error}</div>}
+        {success && <div className="alert alert-success mb-6">{success}</div>}
+
+        <div className="card">
+          {/* Tabs Navigation */}
+          <div className="border-b border-slate-200 mb-6">
+            <div className="flex space-x-8 overflow-x-auto">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 py-4 px-2 border-b-2 font-medium text-sm whitespace-nowrap ${
+                    activeTab === tab.id
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  <span>{tab.icon}</span>
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Tab Content */}
+          <div className="space-y-6">
+            {activeTab === 'general' && (
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Paramètres Généraux</h3>
+                
+                <div className="form-group">
+                  <label className="form-label">Logo de l'agence</label>
+                  {vitrineData.logo_url && (
+                    <div className="mb-3">
+                      <img 
+                        src={vitrineData.logo_url.startsWith('http') ? vitrineData.logo_url : `${process.env.REACT_APP_BACKEND_URL}${vitrineData.logo_url}`}
+                        alt="Logo actuel" 
+                        className="w-32 h-32 object-contain border rounded-lg"
+                      />
+                    </div>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => e.target.files[0] && handleImageUpload(e.target.files[0], 'logo')}
+                    className="form-input"
+                  />
+                  <div className="text-sm text-slate-500 mt-1">
+                    Format recommandé : PNG avec fond transparent, 200x200px
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'slider' && (
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Images du Slider</h3>
+                
+                <div className="form-group">
+                  <label className="form-label">Ajouter des images au slider</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={(e) => {
+                      Array.from(e.target.files).forEach(file => 
+                        handleImageUpload(file, 'slider')
+                      );
+                    }}
+                    className="form-input"
+                  />
+                  <div className="text-sm text-slate-500 mt-1">
+                    Format recommandé : JPG/PNG, 1920x800px pour un meilleur rendu
+                  </div>
+                </div>
+
+                {vitrineData.slider_images.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="font-medium mb-3">Images actuelles du slider</h4>
+                    <div className="grid grid-cols-3 gap-4">
+                      {vitrineData.slider_images.map((image, index) => (
+                        <div key={index} className="relative">
+                          <img
+                            src={image.startsWith('http') ? image : `${process.env.REACT_APP_BACKEND_URL}${image}`}
+                            alt={`Slider ${index + 1}`}
+                            className="w-full h-32 object-cover rounded-lg"
+                          />
+                          <button
+                            onClick={() => removeImage(index, 'slider')}
+                            className="absolute top-2 right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-600"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'message' && (
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Message Personnalisé</h3>
+                
+                <div className="form-group">
+                  <label className="form-label">Texte du message</label>
+                  <textarea
+                    className="form-textarea"
+                    rows="6"
+                    value={vitrineData.custom_message}
+                    onChange={(e) => setVitrineData(prev => ({
+                      ...prev,
+                      custom_message: e.target.value
+                    }))}
+                    placeholder="Écrivez votre message de bienvenue ou vos informations spéciales..."
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Images pour accompagner le message</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={(e) => {
+                      Array.from(e.target.files).forEach(file => 
+                        handleImageUpload(file, 'message')
+                      );
+                    }}
+                    className="form-input"
+                  />
+                </div>
+
+                {vitrineData.custom_message_images.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="font-medium mb-3">Images du message</h4>
+                    <div className="grid grid-cols-4 gap-3">
+                      {vitrineData.custom_message_images.map((image, index) => (
+                        <div key={index} className="relative">
+                          <img
+                            src={image.startsWith('http') ? image : `${process.env.REACT_APP_BACKEND_URL}${image}`}
+                            alt={`Message ${index + 1}`}
+                            className="w-full h-24 object-cover rounded-lg"
+                          />
+                          <button
+                            onClick={() => removeImage(index, 'message')}
+                            className="absolute top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'testimonials' && (
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Avis Clients</h3>
+                
+                {/* Add new testimonial form */}
+                <div className="bg-slate-50 rounded-lg p-4 mb-6">
+                  <h4 className="font-medium mb-3">Ajouter un nouvel avis</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="form-group mb-0">
+                      <label className="form-label">Nom du client</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={newTestimonial.client_name}
+                        onChange={(e) => setNewTestimonial(prev => ({
+                          ...prev,
+                          client_name: e.target.value
+                        }))}
+                        placeholder="Marie Dupont"
+                      />
+                    </div>
+                    <div className="form-group mb-0">
+                      <label className="form-label">Localisation (optionnel)</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={newTestimonial.client_location}
+                        onChange={(e) => setNewTestimonial(prev => ({
+                          ...prev,
+                          client_location: e.target.value
+                        }))}
+                        placeholder="Paris, France"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="form-group">
+                    <label className="form-label">Note (sur 5)</label>
+                    <select
+                      className="form-select"
+                      value={newTestimonial.rating}
+                      onChange={(e) => setNewTestimonial(prev => ({
+                        ...prev,
+                        rating: parseInt(e.target.value)
+                      }))}
+                    >
+                      {[5, 4, 3, 2, 1].map(rating => (
+                        <option key={rating} value={rating}>
+                          {rating} étoile{rating > 1 ? 's' : ''} {'⭐'.repeat(rating)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Commentaire</label>
+                    <textarea
+                      className="form-textarea"
+                      rows="3"
+                      value={newTestimonial.comment}
+                      onChange={(e) => setNewTestimonial(prev => ({
+                        ...prev,
+                        comment: e.target.value
+                      }))}
+                      placeholder="Excellent service, villa magnifique..."
+                    />
+                  </div>
+
+                  <button
+                    onClick={addTestimonial}
+                    className="btn btn-primary"
+                  >
+                    Ajouter l'avis
+                  </button>
+                </div>
+
+                {/* Existing testimonials */}
+                {vitrineData.testimonials.length > 0 ? (
+                  <div>
+                    <h4 className="font-medium mb-3">Avis existants ({vitrineData.testimonials.length})</h4>
+                    <div className="space-y-4">
+                      {vitrineData.testimonials.map((testimonial) => (
+                        <div key={testimonial.id} className="border border-slate-200 rounded-lg p-4">
+                          <div className="flex justify-between items-start mb-2">
+                            <div>
+                              <div className="font-medium">{testimonial.client_name}</div>
+                              {testimonial.client_location && (
+                                <div className="text-sm text-slate-500">{testimonial.client_location}</div>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="text-yellow-500">
+                                {'⭐'.repeat(testimonial.rating)}
+                              </div>
+                              <button
+                                onClick={() => deleteTestimonial(testimonial.id)}
+                                className="text-red-500 hover:text-red-700"
+                              >
+                                🗑️
+                              </button>
+                            </div>
+                          </div>
+                          <p className="text-slate-700">{testimonial.comment}</p>
+                          <div className="text-xs text-slate-400 mt-2">
+                            {testimonial.date}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-slate-500">
+                    Aucun avis client ajouté
+                  </div>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'footer' && (
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Personnalisation du Footer</h3>
+                
+                <div className="space-y-4">
+                  <div className="form-group">
+                    <label className="form-label">Description de l'agence</label>
+                    <textarea
+                      className="form-textarea"
+                      rows="3"
+                      value={vitrineData.footer_info.description}
+                      onChange={(e) => setVitrineData(prev => ({
+                        ...prev,
+                        footer_info: {
+                          ...prev.footer_info,
+                          description: e.target.value
+                        }
+                      }))}
+                      placeholder="Spécialisés dans la location de villas d'exception..."
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="form-group">
+                      <label className="form-label">Adresse</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={vitrineData.footer_info.address}
+                        onChange={(e) => setVitrineData(prev => ({
+                          ...prev,
+                          footer_info: {
+                            ...prev.footer_info,
+                            address: e.target.value
+                          }
+                        }))}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Téléphone</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        value={vitrineData.footer_info.phone}
+                        onChange={(e) => setVitrineData(prev => ({
+                          ...prev,
+                          footer_info: {
+                            ...prev.footer_info,
+                            phone: e.target.value
+                          }
+                        }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Email</label>
+                    <input
+                      type="email"
+                      className="form-input"
+                      value={vitrineData.footer_info.email}
+                      onChange={(e) => setVitrineData(prev => ({
+                        ...prev,
+                        footer_info: {
+                          ...prev.footer_info,
+                          email: e.target.value
+                        }
+                      }))}
+                    />
+                  </div>
+
+                  <div className="border-t pt-4">
+                    <h4 className="font-medium mb-3">Réseaux sociaux</h4>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="form-group">
+                        <label className="form-label">Facebook</label>
+                        <input
+                          type="url"
+                          className="form-input"
+                          value={vitrineData.footer_info.social_media?.facebook || ''}
+                          onChange={(e) => setVitrineData(prev => ({
+                            ...prev,
+                            footer_info: {
+                              ...prev.footer_info,
+                              social_media: {
+                                ...prev.footer_info.social_media,
+                                facebook: e.target.value
+                              }
+                            }
+                          }))}
+                          placeholder="https://facebook.com/votre-page"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Instagram</label>
+                        <input
+                          type="url"
+                          className="form-input"
+                          value={vitrineData.footer_info.social_media?.instagram || ''}
+                          onChange={(e) => setVitrineData(prev => ({
+                            ...prev,
+                            footer_info: {
+                              ...prev.footer_info,
+                              social_media: {
+                                ...prev.footer_info.social_media,
+                                instagram: e.target.value
+                              }
+                            }
+                          }))}
+                          placeholder="https://instagram.com/votre-compte"
+                        />
+                      </div>
+                      <div className="form-group">
+                        <label className="form-label">Twitter</label>
+                        <input
+                          type="url"
+                          className="form-input"
+                          value={vitrineData.footer_info.social_media?.twitter || ''}
+                          onChange={(e) => setVitrineData(prev => ({
+                            ...prev,
+                            footer_info: {
+                              ...prev.footer_info,
+                              social_media: {
+                                ...prev.footer_info.social_media,
+                                twitter: e.target.value
+                              }
+                            }
+                          }))}
+                          placeholder="https://twitter.com/votre-compte"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'contact' && (
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Page de Contact</h3>
+                
+                <div className="space-y-4">
+                  <div className="form-group">
+                    <label className="form-label">Description de la page contact</label>
+                    <textarea
+                      className="form-textarea"
+                      rows="4"
+                      value={vitrineData.contact_info.description}
+                      onChange={(e) => setVitrineData(prev => ({
+                        ...prev,
+                        contact_info: {
+                          ...prev.contact_info,
+                          description: e.target.value
+                        }
+                      }))}
+                      placeholder="Nous sommes à votre disposition pour répondre à toutes vos questions..."
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Code d'intégration Google Maps (optionnel)</label>
+                    <textarea
+                      className="form-textarea"
+                      rows="3"
+                      value={vitrineData.contact_info.map_embed}
+                      onChange={(e) => setVitrineData(prev => ({
+                        ...prev,
+                        contact_info: {
+                          ...prev.contact_info,
+                          map_embed: e.target.value
+                        }
+                      }))}
+                      placeholder='<iframe src="https://www.google.com/maps/embed?..." width="600" height="450" style="border:0;" allowfullscreen></iframe>'
+                    />
+                    <div className="text-sm text-slate-500 mt-1">
+                      Allez sur Google Maps, trouvez votre adresse, cliquez sur "Partager" puis "Intégrer une carte"
+                    </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Informations supplémentaires</label>
+                    <textarea
+                      className="form-textarea"
+                      rows="3"
+                      value={vitrineData.contact_info.additional_info}
+                      onChange={(e) => setVitrineData(prev => ({
+                        ...prev,
+                        contact_info: {
+                          ...prev.contact_info,
+                          additional_info: e.target.value
+                        }
+                      }))}
+                      placeholder="Horaires d'ouverture, instructions particulières..."
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Save Button */}
+          <div className="border-t pt-6 mt-8">
+            <div className="flex justify-end">
+              <button
+                onClick={handleSave}
+                className="btn btn-success"
+                disabled={loading}
+              >
+                {loading ? (
+                  <div className="loading">
+                    <div className="spinner"></div>
+                    Sauvegarde...
+                  </div>
+                ) : (
+                  'Sauvegarder les modifications'
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
