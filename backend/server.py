@@ -251,7 +251,8 @@ def send_email(to_email: str, subject: str, html_content: str):
 
 def generate_activation_email(agency_name: str, admin_name: str, activation_token: str, email: str):
     """Generate activation email HTML content"""
-    activation_url = f"{os.environ.get('FRONTEND_URL', 'http://localhost:3000')}/activate?token={activation_token}&email={email}"
+    frontend_url = os.environ.get('FRONTEND_URL', 'https://event-villas-1.preview.emergentagent.com')
+    activation_url = f"{frontend_url}/activate?token={activation_token}&email={email}"
     
     return f"""
     <html>
