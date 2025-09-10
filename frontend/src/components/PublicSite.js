@@ -200,6 +200,13 @@ const AgencyShowcase = () => {
 
   return (
     <div className="min-h-screen">
+      {/* Preview Banner */}
+      {isPreview && (
+        <div className="bg-yellow-500 text-white py-2 px-4 text-center text-sm font-medium">
+          🔍 Mode Prévisualisation - Cette vitrine n'est pas encore publiée publiquement
+        </div>
+      )}
+      
       {/* Navbar */}
       <nav className="navbar">
         <div className="container">
