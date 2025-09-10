@@ -311,6 +311,7 @@ const VillaManagement = ({ agencyInfo }) => {
   const [villas, setVillas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingVilla, setEditingVilla] = useState(null);
   const [formData, setFormData] = useState({
     nom: '',
     description: '',
@@ -325,6 +326,7 @@ const VillaManagement = ({ agencyInfo }) => {
   const [uploadedImages, setUploadedImages] = useState([]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(null);
 
   useEffect(() => {
     fetchVillas();
