@@ -492,6 +492,61 @@ async def create_villa(villa_data: VillaCreate, current_user = Depends(get_curre
     await db.villas.insert_one(villa_dict)
     return Villa(**villa_dict)
 
+@api_router.get("/agency/villas/{villa_id}", response_model=Villa)
+async def get_villa(villa_id: str, current_user = Depends(get_current_user)):
+    """Get villa by ID for current agency"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    villa = await db.villas.find_one({"id": villa_id, "agency_id": current_user["agency_id"]})
+    if not villa:
+        raise HTTPException(status_code=404, detail="Villa not found")
+    
+    return Villa(**villa)
+
+@api_router.put("/agency/villas/{villa_id}", response_model=Villa)
+async def update_villa(villa_id: str, villa_data: VillaCreate, current_user = Depends(get_current_user)):
+    """Update villa"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # Check if villa exists and belongs to current agency
+    existing_villa = await db.villas.find_one({"id": villa_id, "agency_id": current_user["agency_id"]})
+    if not existing_villa:
+        raise HTTPException(status_code=404, detail="Villa not found")
+    
+    # Update villa data
+    update_data = villa_data.dict()
+    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.villas.update_one(
+        {"id": villa_id, "agency_id": current_user["agency_id"]},
+        {"$set": update_data}
+    )
+    
+    # Return updated villa
+    updated_villa = await db.villas.find_one({"id": villa_id})
+    return Villa(**updated_villa)
+
+@api_router.delete("/agency/villas/{villa_id}")
+async def delete_villa(villa_id: str, current_user = Depends(get_current_user)):
+    """Delete villa"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # Check if villa exists and belongs to current agency
+    existing_villa = await db.villas.find_one({"id": villa_id, "agency_id": current_user["agency_id"]})
+    if not existing_villa:
+        raise HTTPException(status_code=404, detail="Villa not found")
+    
+    # Delete villa
+    result = await db.villas.delete_one({"id": villa_id, "agency_id": current_user["agency_id"]})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Villa not found")
+    
+    return {"message": "Villa deleted successfully"}
+
 @api_router.post("/agency/upload-image")
 async def upload_image(file: UploadFile = File(...), current_user = Depends(get_current_user)):
     """Upload image file"""
