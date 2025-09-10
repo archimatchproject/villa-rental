@@ -496,7 +496,10 @@ const VillaManagement = ({ agencyInfo }) => {
             <p className="text-slate-600">Gérez votre catalogue de villas</p>
           </div>
           <button 
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => {
+              resetForm();
+              setShowForm(!showForm);
+            }}
             className="btn btn-primary"
           >
             + Nouvelle Villa
