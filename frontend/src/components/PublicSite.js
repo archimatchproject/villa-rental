@@ -168,6 +168,22 @@ const AgencyShowcase = () => {
   }
 
   if (error) {
+    if (error === 'Vitrine non publiée') {
+      return (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="text-6xl mb-4">🚧</div>
+            <h1 className="text-2xl font-bold text-slate-800 mb-2">Vitrine en construction</h1>
+            <p className="text-slate-600">Cette vitrine n'est pas encore publiée par l'agence.</p>
+            <p className="text-slate-500 mt-2">Revenez bientôt pour découvrir les villas disponibles !</p>
+            <Link to="/" className="btn btn-primary mt-4">
+              Retour à l'accueil
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
