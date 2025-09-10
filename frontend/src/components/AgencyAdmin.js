@@ -721,6 +721,10 @@ const VillaManagement = ({ agencyInfo }) => {
                         <img 
                           src={imageUrl.startsWith('http') ? imageUrl : `${process.env.REACT_APP_BACKEND_URL}${imageUrl}`} 
                           alt={`Upload ${index + 1}`} 
+                          onError={(e) => {
+                            console.error('Image failed to load:', imageUrl);
+                            e.target.style.display = 'none';
+                          }}
                         />
                         <button
                           type="button"
