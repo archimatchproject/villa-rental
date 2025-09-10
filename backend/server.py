@@ -506,6 +506,7 @@ async def update_vitrine_customization(
     
     # Update vitrine customization
     update_data = vitrine_data.dict()
+    update_data["vitrine_last_updated"] = datetime.now(timezone.utc).isoformat()
     
     await db.agencies.update_one(
         {"id": current_user["agency_id"]},
@@ -515,6 +516,52 @@ async def update_vitrine_customization(
     # Return updated agency
     updated_agency = await db.agencies.find_one({"id": current_user["agency_id"]})
     return Agency(**updated_agency)
+
+@api_router.post("/agency/vitrine/publish")
+async def publish_vitrine(current_user = Depends(get_current_user)):
+    """Publish agency vitrine"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    await db.agencies.update_one(
+        {"id": current_user["agency_id"]},
+        {"$set": {
+            "is_vitrine_published": True,
+            "vitrine_last_updated": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {"message": "Vitrine published successfully"}
+
+@api_router.post("/agency/vitrine/unpublish")
+async def unpublish_vitrine(current_user = Depends(get_current_user)):
+    """Unpublish agency vitrine"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    await db.agencies.update_one(
+        {"id": current_user["agency_id"]},
+        {"$set": {
+            "is_vitrine_published": False,
+            "vitrine_last_updated": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return {"message": "Vitrine unpublished successfully"}
+
+@api_router.get("/agency/vitrine/link")
+async def get_vitrine_link(current_user = Depends(get_current_user)):
+    """Get agency vitrine public link"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    frontend_url = os.environ.get('FRONTEND_URL', 'https://event-villas-1.preview.emergentagent.com')
+    vitrine_url = f"{frontend_url}/agency/{current_user['agency_id']}"
+    
+    return {
+        "vitrine_url": vitrine_url,
+        "preview_url": f"{vitrine_url}?preview=true"
+    }
 
 @api_router.post("/agency/testimonials")
 async def add_testimonial(
