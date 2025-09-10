@@ -693,7 +693,7 @@ const VillaManagement = ({ agencyInfo }) => {
                     {uploadedImages.map((imageUrl, index) => (
                       <div key={index} className="image-item">
                         <img 
-                          src={`${process.env.REACT_APP_BACKEND_URL}${imageUrl}`} 
+                          src={imageUrl.startsWith('http') ? imageUrl : `${process.env.REACT_APP_BACKEND_URL}${imageUrl}`} 
                           alt={`Upload ${index + 1}`} 
                         />
                         <button
