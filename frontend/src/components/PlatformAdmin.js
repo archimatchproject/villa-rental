@@ -177,19 +177,39 @@ const PlatformDashboard = () => {
         setSuccess(
           <div>
             <div className="mb-4">Agence créée avec succès ! 🎉</div>
-            <div className="mb-2"><strong>Mode simulation activé</strong> - Voici le lien d'activation :</div>
-            <div className="bg-blue-50 p-3 rounded-lg border">
-              <a 
-                href={activation_link} 
-                className="text-blue-600 hover:text-blue-800 break-all text-sm"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+            <div className="mb-2"><strong>Lien d'activation généré</strong> - Envoyez ce lien au responsable de l'agence :</div>
+            <div className="bg-blue-50 p-4 rounded-lg border">
+              <div className="mb-2">
+                <strong>Email du responsable :</strong> {formData.email}
+              </div>
+              <div className="mb-2">
+                <strong>Lien d'activation :</strong>
+              </div>
+              <div className="bg-white p-2 rounded border break-all text-sm font-mono">
                 {activation_link}
-              </a>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <button
+                  onClick={() => navigator.clipboard.writeText(activation_link)}
+                  className="btn btn-secondary text-xs px-3 py-1"
+                >
+                  📋 Copier le lien
+                </button>
+                <a 
+                  href={activation_link} 
+                  className="btn btn-primary text-xs px-3 py-1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  🔗 Tester le lien
+                </a>
+              </div>
             </div>
-            <div className="mt-2 text-sm text-slate-600">
-              Cliquez sur ce lien pour activer le compte de l'agence
+            <div className="mt-3 p-3 bg-amber-50 rounded-lg border border-amber-200">
+              <div className="text-sm text-amber-800">
+                <strong>📧 Instructions :</strong> Envoyez ce lien au responsable de l'agence. 
+                Quand il cliquera dessus, son email sera pré-rempli et il n'aura qu'à définir son mot de passe.
+              </div>
             </div>
           </div>
         );
