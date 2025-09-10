@@ -491,6 +491,71 @@ async def get_agency_profile(current_user = Depends(get_current_user)):
     
     return Agency(**agency)
 
+@api_router.put("/agency/vitrine", response_model=Agency)
+async def update_vitrine_customization(
+    vitrine_data: VitrineCustomization,
+    current_user = Depends(get_current_user)
+):
+    """Update agency vitrine customization"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # Update vitrine customization
+    update_data = vitrine_data.dict()
+    
+    await db.agencies.update_one(
+        {"id": current_user["agency_id"]},
+        {"$set": update_data}
+    )
+    
+    # Return updated agency
+    updated_agency = await db.agencies.find_one({"id": current_user["agency_id"]})
+    return Agency(**updated_agency)
+
+@api_router.post("/agency/testimonials")
+async def add_testimonial(
+    testimonial_data: TestimonialCreate,
+    current_user = Depends(get_current_user)
+):
+    """Add a client testimonial"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # Create testimonial with ID and timestamp
+    testimonial = {
+        "id": str(uuid.uuid4()),
+        "client_name": testimonial_data.client_name,
+        "client_location": testimonial_data.client_location,
+        "rating": testimonial_data.rating,
+        "comment": testimonial_data.comment,
+        "date": testimonial_data.date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Add to agency testimonials
+    await db.agencies.update_one(
+        {"id": current_user["agency_id"]},
+        {"$push": {"testimonials": testimonial}}
+    )
+    
+    return {"message": "Testimonial added successfully", "testimonial": testimonial}
+
+@api_router.delete("/agency/testimonials/{testimonial_id}")
+async def delete_testimonial(
+    testimonial_id: str,
+    current_user = Depends(get_current_user)
+):
+    """Delete a testimonial"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    await db.agencies.update_one(
+        {"id": current_user["agency_id"]},
+        {"$pull": {"testimonials": {"id": testimonial_id}}}
+    )
+    
+    return {"message": "Testimonial deleted successfully"}
+
 # --- Villa Management Routes ---
 
 @api_router.get("/agency/villas", response_model=List[Villa])
