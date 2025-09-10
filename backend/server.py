@@ -116,6 +116,23 @@ class AgencyUpdate(BaseModel):
     adresse: Optional[str] = None
     telephone: Optional[str] = None
 
+class VitrineCustomization(BaseModel):
+    logo_url: Optional[str] = None
+    slider_images: List[str] = []
+    custom_message: Optional[str] = None
+    custom_message_images: List[str] = []
+    testimonials: List[Dict[str, Any]] = []
+    footer_info: Optional[Dict[str, Any]] = None
+    contact_info: Optional[Dict[str, Any]] = None
+    featured_villa_order: List[str] = []
+
+class TestimonialCreate(BaseModel):
+    client_name: str
+    client_location: Optional[str] = None
+    rating: int = Field(ge=1, le=5)
+    comment: str
+    date: Optional[str] = None
+
 class Villa(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     agency_id: str
