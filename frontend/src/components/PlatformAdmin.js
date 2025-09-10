@@ -280,7 +280,7 @@ const PlatformDashboard = () => {
 
           {success && (
             <div className="alert alert-success">
-              {success}
+              {typeof success === 'string' ? success : success}
             </div>
           )}
 
