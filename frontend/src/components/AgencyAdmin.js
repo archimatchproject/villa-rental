@@ -512,14 +512,68 @@ const VillaManagement = ({ agencyInfo }) => {
               </div>
 
               <div className="form-group">
-                <label className="form-label">Équipements (séparés par des virgules)</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  value={formData.equipements}
-                  onChange={(e) => setFormData({...formData, equipements: e.target.value})}
-                  placeholder="Piscine, Wifi, Climatisation, Barbecue..."
-                />
+                <label className="form-label">Équipements</label>
+                
+                {/* Pre-defined equipment options */}
+                <div className="mb-4">
+                  <div className="text-sm text-slate-600 mb-3">Sélectionnez les équipements disponibles :</div>
+                  <div className="grid grid-cols-3 gap-3">
+                    {[
+                      'Piscine', 'Wifi', 'Climatisation', 'Chauffage', 'Barbecue', 'Jacuzzi',
+                      'Parking', 'Jardin', 'Terrasse', 'Balcon', 'Vue mer', 'Vue montagne',
+                      'Cuisine équipée', 'Lave-vaisselle', 'Lave-linge', 'Sèche-linge',
+                      'TV', 'Netflix', 'Sono/Musique', 'Billard', 'Baby-foot', 'Ping-pong',
+                      'Salle de sport', 'Sauna', 'Hammam', 'Cheminée', 'Alarme', 'Coffre-fort'
+                    ].map((equipment) => (
+                      <label key={equipment} className="flex items-center gap-2 p-2 border rounded-lg hover:bg-slate-50 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={selectedEquipments.includes(equipment)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedEquipments([...selectedEquipments, equipment]);
+                            } else {
+                              setSelectedEquipments(selectedEquipments.filter(eq => eq !== equipment));
+                            }
+                          }}
+                          className="rounded border-slate-300"
+                        />
+                        <span className="text-sm">{equipment}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Custom equipment input */}
+                <div>
+                  <label className="form-label text-sm">Équipements personnalisés (séparés par des virgules)</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={customEquipments}
+                    onChange={(e) => setCustomEquipments(e.target.value)}
+                    placeholder="Équipements spéciaux, Piano, Salle de jeux..."
+                  />
+                </div>
+
+                {/* Preview of selected equipments */}
+                {(selectedEquipments.length > 0 || customEquipments) && (
+                  <div className="mt-3 p-3 bg-blue-50 rounded-lg">
+                    <div className="text-sm text-blue-800 font-medium mb-2">Équipements sélectionnés :</div>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedEquipments.map((eq, index) => (
+                        <span key={index} className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                          {eq}
+                        </span>
+                      ))}
+                      {customEquipments.split(',').map(eq => eq.trim()).filter(eq => eq).map((eq, index) => (
+                        <span key={`custom-${index}`} className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">
+                          {eq}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="form-group">
