@@ -693,15 +693,25 @@ const VillaManagement = ({ agencyInfo }) => {
                 <label className="form-label">Photos de la villa</label>
                 <div 
                   {...getRootProps()} 
-                  className={`dropzone ${isDragActive ? 'active' : ''}`}
+                  className={`dropzone ${isDragActive ? 'active' : ''} ${uploadLoading ? 'opacity-50' : ''}`}
                 >
                   <input {...getInputProps()} />
-                  <p>
-                    {isDragActive
-                      ? "Déposez les images ici..."
-                      : "Glissez-déposez des images ici, ou cliquez pour sélectionner"
-                    }
-                  </p>
+                  {uploadLoading ? (
+                    <div className="loading">
+                      <div className="spinner"></div>
+                      <p>Téléchargement en cours...</p>
+                    </div>
+                  ) : (
+                    <p>
+                      {isDragActive
+                        ? "Déposez les images ici..."
+                        : "Glissez-déposez des images ici, ou cliquez pour sélectionner"
+                      }
+                    </p>
+                  )}
+                  <div className="text-xs text-slate-500 mt-2">
+                    Formats acceptés: JPG, PNG, WebP (max 5MB par image)
+                  </div>
                 </div>
 
                 {uploadedImages.length > 0 && (
