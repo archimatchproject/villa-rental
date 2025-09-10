@@ -327,6 +327,7 @@ const VillaManagement = ({ agencyInfo }) => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [deleteLoading, setDeleteLoading] = useState(null);
+  const [uploadLoading, setUploadLoading] = useState(false);
 
   useEffect(() => {
     fetchVillas();
