@@ -43,10 +43,10 @@ const ActivateAccount = () => {
         password
       });
 
-      setSuccess('Compte activé avec succès ! Vous allez être redirigé vers la page de connexion.');
+      setSuccess('Compte activé avec succès ! Vous allez être redirigé vers la page de connexion avec votre email pré-rempli.');
       
       setTimeout(() => {
-        navigate('/agency/login');
+        navigate(`/agency/login${email ? `?email=${encodeURIComponent(email)}` : ''}`);
       }, 3000);
       
     } catch (err) {
