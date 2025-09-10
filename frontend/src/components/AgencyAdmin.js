@@ -940,12 +940,27 @@ const VitrineCustomization = ({ agencyInfo }) => {
 
   const tabs = [
     { id: 'general', label: 'Général', icon: '🏠' },
+    { id: 'publication', label: 'Publication', icon: '🌐' },
     { id: 'slider', label: 'Slider', icon: '🖼️' },
     { id: 'message', label: 'Message', icon: '💬' },
     { id: 'testimonials', label: 'Avis Clients', icon: '⭐' },
     { id: 'footer', label: 'Footer', icon: '📄' },
     { id: 'contact', label: 'Contact', icon: '📧' }
   ];
+
+  // Fetch vitrine links on component mount
+  useEffect(() => {
+    fetchVitrineLinks();
+  }, []);
+
+  const fetchVitrineLinks = async () => {
+    try {
+      const response = await axios.get('/agency/vitrine/link');
+      setVitrineLinks(response.data);
+    } catch (err) {
+      console.error('Error fetching vitrine links:', err);
+    }
+  };
 
   const handleSave = async () => {
     setLoading(true);
