@@ -228,7 +228,17 @@ const PlatformDashboard = () => {
       setShowForm(false);
       fetchAgencies();
     } catch (err) {
-      setError(err.response?.data?.detail || 'Erreur lors de la création');
+      if (err.response?.status === 401) {
+        setError('Session expirée. Veuillez vous reconnecter.');
+        // Clear token and redirect to login
+        localStorage.removeItem('platform_token');
+        delete axios.defaults.headers.common['Authorization'];
+        setTimeout(() => {
+          navigate('/admin/login');
+        }, 2000);
+      } else {
+        setError(err.response?.data?.detail || 'Erreur lors de la création');
+      }
     }
   };
 
