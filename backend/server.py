@@ -302,7 +302,12 @@ async def get_agencies(current_user = Depends(get_current_user)):
     agencies = await db.agencies.find().to_list(1000)
     return [Agency(**agency) for agency in agencies]
 
-@api_router.post("/platform/agencies", response_model=Agency)
+class AgencyCreateResponse(BaseModel):
+    agency: Agency
+    activation_link: Optional[str] = None
+    is_simulation: bool = False
+
+@api_router.post("/platform/agencies", response_model=AgencyCreateResponse)
 async def create_agency(
     agency_data: AgencyCreate,
     background_tasks: BackgroundTasks,
@@ -339,7 +344,19 @@ async def create_agency(
         generate_activation_email(agency_data.nom, f"{agency_data.admin_prenom} {agency_data.admin_nom}", activation_token)
     )
     
-    return Agency(**agency_dict)
+    # Check if we're in simulation mode
+    sendgrid_key = os.environ.get('SENDGRID_API_KEY')
+    is_simulation = not sendgrid_key or sendgrid_key == 'your_sendgrid_api_key_here'
+    
+    activation_link = None
+    if is_simulation:
+        activation_link = f"{os.environ.get('FRONTEND_URL', 'http://localhost:3000')}/activate?token={activation_token}"
+    
+    return AgencyCreateResponse(
+        agency=Agency(**agency_dict),
+        activation_link=activation_link,
+        is_simulation=is_simulation
+    )
 
 @api_router.put("/platform/agencies/{agency_id}", response_model=Agency)
 async def update_agency(
