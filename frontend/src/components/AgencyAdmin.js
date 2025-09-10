@@ -1006,6 +1006,35 @@ const VitrineCustomization = ({ agencyInfo }) => {
     }
   };
 
+  const handlePublishToggle = async () => {
+    setPublishLoading(true);
+    setError('');
+    setSuccess('');
+
+    try {
+      const endpoint = isPublished ? '/agency/vitrine/unpublish' : '/agency/vitrine/publish';
+      await axios.post(endpoint);
+      setIsPublished(!isPublished);
+      setSuccess(isPublished ? 'Vitrine dépubliée avec succès !' : 'Vitrine publiée avec succès !');
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Erreur lors de la publication');
+    } finally {
+      setPublishLoading(false);
+    }
+  };
+
+  const handlePreview = () => {
+    if (vitrineLinks.preview_url) {
+      window.open(vitrineLinks.preview_url, '_blank');
+    }
+  };
+
+  const copyToClipboard = (text) => {
+    navigator.clipboard.writeText(text).then(() => {
+      setSuccess('Lien copié dans le presse-papiers !');
+    });
+  };
+
   const addTestimonial = async () => {
     if (!newTestimonial.client_name || !newTestimonial.comment) {
       setError('Nom du client et commentaire sont requis');
