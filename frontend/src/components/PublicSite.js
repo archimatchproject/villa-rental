@@ -357,25 +357,19 @@ const AgencyShowcase = () => {
         </div>
       </nav>
 
-      {/* Hero Section avec Slider */}
-      <div className="relative">
-        {agency.slider_images && agency.slider_images.length > 0 ? (
-          <ImageSlider images={agency.slider_images} agencyName={agency.nom} />
-        ) : (
-          <div className="hero">
-            <div className="container">
-              <div className="hero-content">
-                <h1 className="hero-title">{agency.nom}</h1>
-                <p className="hero-subtitle">
-                  Des villas d'exception pour vos événements les plus mémorables
-                </p>
-                <Link to={`/agency/${agency.id}/villas`} className="btn btn-primary">
-                  Découvrir nos villas
-                </Link>
-              </div>
-            </div>
+      {/* Hero Section */}
+      <div className="hero">
+        <div className="container">
+          <div className="hero-content">
+            <h1 className="hero-title">{agency.nom}</h1>
+            <p className="hero-subtitle">
+              Des villas d'exception pour vos événements les plus mémorables
+            </p>
+            <Link to={`/agency/${agency.id}/villas`} className="btn btn-primary">
+              Découvrir nos villas
+            </Link>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Villas Available Section */}
