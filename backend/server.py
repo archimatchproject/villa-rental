@@ -243,12 +243,23 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
+        # Add debug logging
+        logger.info(f"Validating token: {credentials.credentials[:20]}...")
+        
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=[ALGORITHM])
         user_id: str = payload.get("sub")
         role: str = payload.get("role")
+        
+        logger.info(f"Token decoded successfully - User: {user_id}, Role: {role}")
+        
         if user_id is None or role is None:
+            logger.error("Token missing user_id or role")
             raise credentials_exception
-    except JWTError:
+    except JWTError as e:
+        logger.error(f"JWT Error: {str(e)}")
+        raise credentials_exception
+    except Exception as e:
+        logger.error(f"Token validation error: {str(e)}")
         raise credentials_exception
     
     return {"user_id": user_id, "role": role, "agency_id": payload.get("agency_id")}
