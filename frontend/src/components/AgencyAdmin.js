@@ -745,7 +745,7 @@ const VillaManagement = ({ agencyInfo }) => {
           ) : (
             <div className="grid grid-cols-1 gap-6">
               {villas.map((villa) => (
-                <div key={villa.id} className="border border-slate-200 rounded-lg p-4">
+                <div key={villa.id} className="border border-slate-200 rounded-lg p-4 hover:shadow-md transition-shadow">
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
@@ -757,13 +757,52 @@ const VillaManagement = ({ agencyInfo }) => {
                         )}
                       </div>
                       <p className="text-slate-600 mb-2">{villa.description}</p>
-                      <div className="text-sm text-slate-500">
+                      <div className="text-sm text-slate-500 mb-3">
                         <div>📍 {villa.localisation}</div>
                         <div>👥 {villa.capacite} personnes</div>
                         <div>💰 {villa.tarif_jour}€/jour</div>
                         {villa.equipements.length > 0 && (
-                          <div>🏠 {villa.equipements.join(', ')}</div>
+                          <div className="mt-2">
+                            <span className="font-medium">🏠 Équipements: </span>
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {villa.equipements.slice(0, 6).map((equipement, index) => (
+                                <span key={index} className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                                  {equipement}
+                                </span>
+                              ))}
+                              {villa.equipements.length > 6 && (
+                                <span className="bg-slate-100 text-slate-600 px-2 py-1 rounded-full text-xs">
+                                  +{villa.equipements.length - 6} autres
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         )}
+                      </div>
+
+                      {/* Action buttons */}
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleEdit(villa)}
+                          className="btn btn-secondary text-sm px-3 py-1"
+                          disabled={deleteLoading === villa.id}
+                        >
+                          ✏️ Modifier
+                        </button>
+                        <button
+                          onClick={() => handleDelete(villa.id)}
+                          className="btn btn-danger text-sm px-3 py-1"
+                          disabled={deleteLoading === villa.id}
+                        >
+                          {deleteLoading === villa.id ? (
+                            <div className="loading">
+                              <div className="spinner"></div>
+                              Suppression...
+                            </div>
+                          ) : (
+                            <>🗑️ Supprimer</>
+                          )}
+                        </button>
                       </div>
                     </div>
                     
