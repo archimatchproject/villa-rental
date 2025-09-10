@@ -374,11 +374,17 @@ const VillaManagement = ({ agencyInfo }) => {
     setSuccess('');
 
     try {
+      // Combine selected equipments and custom equipments
+      const allEquipments = [
+        ...selectedEquipments,
+        ...customEquipments.split(',').map(e => e.trim()).filter(e => e)
+      ];
+
       const villaData = {
         ...formData,
         capacite: parseInt(formData.capacite),
         tarif_jour: parseFloat(formData.tarif_jour),
-        equipements: formData.equipements.split(',').map(e => e.trim()).filter(e => e),
+        equipements: allEquipments,
         photos: uploadedImages
       };
 
