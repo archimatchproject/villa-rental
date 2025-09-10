@@ -260,14 +260,18 @@ const AgencyShowcase = () => {
       const urlParams = new URLSearchParams(window.location.search);
       const preview = urlParams.get('preview') === 'true';
       
-      const [agencyResponse, villasResponse] = await Promise.all([
-        axios.get(`/public/agencies/${agencyId}?preview=${preview}`),
-        axios.get(`/public/agencies/${agencyId}/villas`)
-      ]);
+      console.log('Fetching agency data for:', agencyId, 'preview:', preview);
+      
+      const agencyResponse = await axios.get(`/public/agencies/${agencyId}?preview=${preview}`);
+      console.log('Agency data:', agencyResponse.data);
+      
+      const villasResponse = await axios.get(`/public/agencies/${agencyId}/villas`);
+      console.log('Villas data:', villasResponse.data);
 
       setAgency(agencyResponse.data);
       setVillas(villasResponse.data);
     } catch (err) {
+      console.error('Error fetching agency data:', err);
       if (err.response?.status === 404 && err.response?.data?.detail === 'Vitrine not published') {
         setError('Vitrine non publiée');
       } else {
