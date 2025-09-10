@@ -51,18 +51,18 @@ const AgencyAdmin = () => {
       <Routes>
         <Route path="/login" element={<AgencyLogin setIsAuthenticated={setIsAuthenticated} setAgencyInfo={setAgencyInfo} />} />
         <Route path="/dashboard" element={
-          isAuthenticated ? <AgencyDashboard agencyInfo={agencyInfo} /> : <Navigate to="/agency/admin/login" />
+          isAuthenticated ? <AgencyDashboard agencyInfo={agencyInfo} /> : <Navigate to="/agency/login" />
         } />
         <Route path="/villas" element={
-          isAuthenticated ? <VillaManagement agencyInfo={agencyInfo} /> : <Navigate to="/agency/admin/login" />
+          isAuthenticated ? <VillaManagement agencyInfo={agencyInfo} /> : <Navigate to="/agency/login" />
         } />
         <Route path="/reservations" element={
-          isAuthenticated ? <ReservationManagement agencyInfo={agencyInfo} /> : <Navigate to="/agency/admin/login" />
+          isAuthenticated ? <ReservationManagement agencyInfo={agencyInfo} /> : <Navigate to="/agency/login" />
         } />
         <Route path="/vitrine" element={
-          isAuthenticated ? <VitrineCustomization agencyInfo={agencyInfo} /> : <Navigate to="/agency/admin/login" />
+          isAuthenticated ? <VitrineCustomization agencyInfo={agencyInfo} /> : <Navigate to="/agency/login" />
         } />
-        <Route path="/" element={<Navigate to={isAuthenticated ? "/agency/admin/dashboard" : "/agency/admin/login"} />} />
+        <Route path="/" element={<Navigate to={isAuthenticated ? "/agency/dashboard" : "/agency/login"} />} />
       </Routes>
     </div>
   );
