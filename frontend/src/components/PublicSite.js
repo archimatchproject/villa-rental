@@ -287,7 +287,7 @@ const AgencyShowcase = () => {
       <div className="flex items-center justify-center min-h-screen">
         <div className="loading">
           <div className="spinner"></div>
-          Chargement...
+          Chargement de l'agence {agencyId}...
         </div>
       </div>
     );
