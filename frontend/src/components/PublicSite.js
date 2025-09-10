@@ -211,8 +211,15 @@ const AgencyShowcase = () => {
       <nav className="navbar">
         <div className="container">
           <div className="navbar-content">
-            <Link to={`/agency/${agency.id}`} className="navbar-brand">
-              {agency.nom}
+            <Link to={`/agency/${agency.id}`} className="navbar-brand flex items-center gap-3">
+              {agency.logo_url && (
+                <img 
+                  src={agency.logo_url.startsWith('http') ? agency.logo_url : `${process.env.REACT_APP_BACKEND_URL}${agency.logo_url}`}
+                  alt={`Logo ${agency.nom}`}
+                  className="h-10 w-auto object-contain"
+                />
+              )}
+              <span>{agency.nom}</span>
             </Link>
             
             <ul className="navbar-nav">
