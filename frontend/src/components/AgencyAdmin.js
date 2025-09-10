@@ -56,6 +56,9 @@ const AgencyAdmin = () => {
         <Route path="/villas" element={
           isAuthenticated ? <VillaManagement agencyInfo={agencyInfo} /> : <Navigate to="/agency/login" />
         } />
+        <Route path="/repas-services" element={
+          isAuthenticated ? <RepasServices agencyInfo={agencyInfo} /> : <Navigate to="/agency/login" />
+        } />
         <Route path="/reservations" element={
           isAuthenticated ? <ReservationManagement agencyInfo={agencyInfo} /> : <Navigate to="/agency/login" />
         } />
