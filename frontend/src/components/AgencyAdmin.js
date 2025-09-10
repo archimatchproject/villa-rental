@@ -901,12 +901,17 @@ const ReservationManagement = ({ agencyInfo }) => {
 };
 
 const RepasServices = ({ agencyInfo }) => {
-  const [activeSection, setActiveSection] = useState('overview');
+  const [activeSection, setActiveSection] = useState('repas');
   const [menus, setMenus] = useState([]);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  const subMenus = [
+    { id: 'repas', label: 'Liste des repas', icon: '🍽️' },
+    { id: 'services', label: 'Liste des services', icon: '🔧' }
+  ];
 
   // Form states
   const [showMenuForm, setShowMenuForm] = useState(false);
