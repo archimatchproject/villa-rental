@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Admin Creation</title>
+</head>
+<body>
+    <h2>Test Admin Agency Creation</h2>
+    <button onclick="testLogin()">1. Test Login</button><br><br>
+    <button onclick="testCreateAgency()">2. Test Create Agency</button><br><br>
+    <div id="result"></div>
+
+    <script>
+        let token = '';
+        const API_BASE = 'https://event-villas-1.preview.emergentagent.com/api';
+
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_BASE}/platform/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'admin@villarental.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                token = data.access_token;
+                
+                document.getElementById('result').innerHTML = `
+                    <strong>Login Result:</strong><br>
+                    Status: ${response.status}<br>
+                    Token: ${token ? token.substring(0, 20) + '...' : 'No token'}<br>
+                    Role: ${data.role}<br>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `Login Error: ${error.message}`;
+            }
+        }
+
+        async function testCreateAgency() {
+            if (!token) {
+                document.getElementById('result').innerHTML = 'Please login first!';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/platform/agencies`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        nom: 'Test Agency HTML',
+                        admin_nom: 'HTML',
+                        admin_prenom: 'Test',
+                        adresse: '123 HTML Street',
+                        email: 'html-test@example.com',
+                        telephone: '0123456789'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                document.getElementById('result').innerHTML = `
+                    <strong>Agency Creation Result:</strong><br>
+                    Status: ${response.status}<br>
+                    ${response.status === 200 ? 
+                        `Success! Agency ID: ${data.agency.id}<br>
+                         Activation Link: <a href="${data.activation_link}" target="_blank">Click here</a>` :
+                        `Error: ${JSON.stringify(data)}`
+                    }
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `Agency Creation Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
