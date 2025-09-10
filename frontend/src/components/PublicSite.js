@@ -123,22 +123,34 @@ const AgencyShowcase = () => {
   const [villas, setVillas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isPreview, setIsPreview] = useState(false);
 
   useEffect(() => {
+    // Check if this is a preview
+    const urlParams = new URLSearchParams(window.location.search);
+    setIsPreview(urlParams.get('preview') === 'true');
+    
     fetchAgencyData();
   }, [agencyId]);
 
   const fetchAgencyData = async () => {
     try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const preview = urlParams.get('preview') === 'true';
+      
       const [agencyResponse, villasResponse] = await Promise.all([
-        axios.get(`/public/agencies/${agencyId}`),
+        axios.get(`/public/agencies/${agencyId}?preview=${preview}`),
         axios.get(`/public/agencies/${agencyId}/villas`)
       ]);
 
       setAgency(agencyResponse.data);
       setVillas(villasResponse.data);
     } catch (err) {
-      setError('Agence non trouvée');
+      if (err.response?.status === 404 && err.response?.data?.detail === 'Vitrine not published') {
+        setError('Vitrine non publiée');
+      } else {
+        setError('Agence non trouvée');
+      }
     } finally {
       setLoading(false);
     }
