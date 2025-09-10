@@ -393,6 +393,8 @@ const VillaManagement = ({ agencyInfo }) => {
         tarif_jour: '',
         is_featured: false
       });
+      setSelectedEquipments([]);
+      setCustomEquipments('');
       setUploadedImages([]);
       setShowForm(false);
       fetchVillas();
