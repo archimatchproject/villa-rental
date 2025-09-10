@@ -320,6 +320,8 @@ const VillaManagement = ({ agencyInfo }) => {
     tarif_jour: '',
     is_featured: false
   });
+  const [selectedEquipments, setSelectedEquipments] = useState([]);
+  const [customEquipments, setCustomEquipments] = useState('');
   const [uploadedImages, setUploadedImages] = useState([]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
