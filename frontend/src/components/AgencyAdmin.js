@@ -345,21 +345,36 @@ const VillaManagement = ({ agencyInfo }) => {
   };
 
   const onDrop = useCallback(async (acceptedFiles) => {
-    for (const file of acceptedFiles) {
-      const formData = new FormData();
-      formData.append('file', file);
+    setUploadLoading(true);
+    setError('');
+    
+    try {
+      for (const file of acceptedFiles) {
+        // Validate file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          setError(`Le fichier ${file.name} est trop volumineux (max 5MB)`);
+          continue;
+        }
 
-      try {
-        const response = await axios.post('/agency/upload-image', formData, {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        });
-        
-        setUploadedImages(prev => [...prev, response.data.url]);
-      } catch (err) {
-        setError('Erreur lors du téléchargement de l\'image');
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+          const response = await axios.post('/agency/upload-image', formData, {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+            },
+          });
+          
+          setUploadedImages(prev => [...prev, response.data.url]);
+          console.log('Image uploaded:', response.data.url); // Debug log
+        } catch (err) {
+          console.error('Upload error:', err); // Debug log
+          setError(`Erreur lors du téléchargement de ${file.name}: ${err.response?.data?.detail || err.message}`);
+        }
       }
+    } finally {
+      setUploadLoading(false);
     }
   }, []);
 
