@@ -90,8 +90,15 @@ const ActivateAccount = () => {
             <div className="text-6xl mb-4">🎉</div>
             <h1 className="card-title">Activation du compte</h1>
             <p className="text-slate-600">
-              Définissez votre mot de passe pour activer votre compte agence
+              Bienvenue ! Définissez votre mot de passe pour accéder à votre espace agence
             </p>
+            {email && (
+              <div className="mt-3 p-3 bg-blue-50 rounded-lg">
+                <div className="text-sm text-blue-800">
+                  <strong>Compte à activer :</strong> {email}
+                </div>
+              </div>
+            )}
           </div>
 
           {error && (
