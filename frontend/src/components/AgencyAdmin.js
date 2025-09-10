@@ -522,7 +522,17 @@ const VillaManagement = ({ agencyInfo }) => {
         {showForm && (
           <div className="card mb-8 fade-in">
             <div className="card-header">
-              <h3 className="card-title">Nouvelle Villa</h3>
+              <h3 className="card-title">
+                {editingVilla ? 'Modifier la Villa' : 'Nouvelle Villa'}
+              </h3>
+              {editingVilla && (
+                <button 
+                  onClick={resetForm}
+                  className="btn btn-secondary text-sm"
+                >
+                  Annuler la modification
+                </button>
+              )}
             </div>
 
             <form onSubmit={handleSubmit}>
