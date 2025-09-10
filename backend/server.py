@@ -224,7 +224,16 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     return {"user_id": user_id, "role": role, "agency_id": payload.get("agency_id")}
 
 def send_email(to_email: str, subject: str, html_content: str):
-    """Send email using SendGrid"""
+    """Send email using SendGrid or simulate in development"""
+    sendgrid_key = os.environ.get('SENDGRID_API_KEY')
+    
+    # If no valid SendGrid key, simulate email sending
+    if not sendgrid_key or sendgrid_key == 'your_sendgrid_api_key_here':
+        logger.info(f"📧 SIMULATION MODE - Email would be sent to: {to_email}")
+        logger.info(f"📧 Subject: {subject}")
+        logger.info(f"📧 Content: {html_content[:200]}...")
+        return True
+    
     try:
         message = Mail(
             from_email=os.environ.get('SENDER_EMAIL', 'noreply@villarental.com'),
@@ -233,7 +242,7 @@ def send_email(to_email: str, subject: str, html_content: str):
             html_content=html_content
         )
         
-        sg = SendGridAPIClient(os.environ.get('SENDGRID_API_KEY'))
+        sg = SendGridAPIClient(sendgrid_key)
         response = sg.send(message)
         return response.status_code == 202
     except Exception as e:
