@@ -390,24 +390,94 @@ const VillaManagement = ({ agencyInfo }) => {
         photos: uploadedImages
       };
 
-      await axios.post('/agency/villas', villaData);
-      setSuccess('Villa créée avec succès !');
-      setFormData({
-        nom: '',
-        description: '',
-        localisation: '',
-        capacite: '',
-        equipements: '',
-        tarif_jour: '',
-        is_featured: false
-      });
-      setSelectedEquipments([]);
-      setCustomEquipments('');
-      setUploadedImages([]);
-      setShowForm(false);
+      if (editingVilla) {
+        // Update existing villa
+        await axios.put(`/agency/villas/${editingVilla.id}`, villaData);
+        setSuccess('Villa modifiée avec succès !');
+      } else {
+        // Create new villa
+        await axios.post('/agency/villas', villaData);
+        setSuccess('Villa créée avec succès !');
+      }
+
+      // Reset form
+      resetForm();
       fetchVillas();
     } catch (err) {
-      setError(err.response?.data?.detail || 'Erreur lors de la création');
+      setError(err.response?.data?.detail || 'Erreur lors de la sauvegarde');
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      nom: '',
+      description: '',
+      localisation: '',
+      capacite: '',
+      equipements: '',
+      tarif_jour: '',
+      is_featured: false
+    });
+    setSelectedEquipments([]);
+    setCustomEquipments('');
+    setUploadedImages([]);
+    setShowForm(false);
+    setEditingVilla(null);
+  };
+
+  const handleEdit = async (villa) => {
+    try {
+      // Fetch full villa details
+      const response = await axios.get(`/agency/villas/${villa.id}`);
+      const villaData = response.data;
+      
+      // Populate form with villa data
+      setFormData({
+        nom: villaData.nom,
+        description: villaData.description,
+        localisation: villaData.localisation,
+        capacite: villaData.capacite.toString(),
+        equipements: '',
+        tarif_jour: villaData.tarif_jour.toString(),
+        is_featured: villaData.is_featured
+      });
+
+      // Separate predefined and custom equipments
+      const predefinedEquipments = [
+        'Piscine', 'Wifi', 'Climatisation', 'Chauffage', 'Barbecue', 'Jacuzzi',
+        'Parking', 'Jardin', 'Terrasse', 'Balcon', 'Vue mer', 'Vue montagne',
+        'Cuisine équipée', 'Lave-vaisselle', 'Lave-linge', 'Sèche-linge',
+        'TV', 'Netflix', 'Sono/Musique', 'Billard', 'Baby-foot', 'Ping-pong',
+        'Salle de sport', 'Sauna', 'Hammam', 'Cheminée', 'Alarme', 'Coffre-fort'
+      ];
+
+      const selected = villaData.equipements.filter(eq => predefinedEquipments.includes(eq));
+      const custom = villaData.equipements.filter(eq => !predefinedEquipments.includes(eq));
+
+      setSelectedEquipments(selected);
+      setCustomEquipments(custom.join(', '));
+      setUploadedImages(villaData.photos || []);
+      setEditingVilla(villaData);
+      setShowForm(true);
+    } catch (err) {
+      setError('Erreur lors du chargement de la villa');
+    }
+  };
+
+  const handleDelete = async (villaId) => {
+    if (!window.confirm('Êtes-vous sûr de vouloir supprimer cette villa ?')) {
+      return;
+    }
+
+    setDeleteLoading(villaId);
+    try {
+      await axios.delete(`/agency/villas/${villaId}`);
+      setSuccess('Villa supprimée avec succès !');
+      fetchVillas();
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Erreur lors de la suppression');
+    } finally {
+      setDeleteLoading(null);
     }
   };
 
