@@ -87,7 +87,19 @@ class Agency(BaseModel):
     logo_url: Optional[str] = None
     slider_images: List[str] = []
     custom_message: Optional[str] = None
+    custom_message_images: List[str] = []
+    
+    # Client testimonials
+    testimonials: List[Dict[str, Any]] = []
+    
+    # Footer customization
     footer_info: Optional[Dict[str, Any]] = None
+    
+    # Contact page customization
+    contact_info: Optional[Dict[str, Any]] = None
+    
+    # Featured villas (order for homepage)
+    featured_villa_order: List[str] = []
 
 class AgencyCreate(BaseModel):
     nom: str
