@@ -711,11 +711,11 @@ const VillaManagement = ({ agencyInfo }) => {
 
               <div className="flex gap-4">
                 <button type="submit" className="btn btn-success">
-                  Créer la villa
+                  {editingVilla ? 'Modifier la villa' : 'Créer la villa'}
                 </button>
                 <button 
                   type="button" 
-                  onClick={() => setShowForm(false)}
+                  onClick={resetForm}
                   className="btn btn-secondary"
                 >
                   Annuler
