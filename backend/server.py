@@ -341,7 +341,7 @@ async def create_agency(
         send_email,
         agency_data.email,
         "Activation de votre compte - Villa Rental",
-        generate_activation_email(agency_data.nom, f"{agency_data.admin_prenom} {agency_data.admin_nom}", activation_token)
+        generate_activation_email(agency_data.nom, f"{agency_data.admin_prenom} {agency_data.admin_nom}", activation_token, agency_data.email)
     )
     
     # Check if we're in simulation mode
