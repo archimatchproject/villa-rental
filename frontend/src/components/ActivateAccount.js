@@ -12,12 +12,13 @@ const ActivateAccount = () => {
   const navigate = useNavigate();
 
   const token = searchParams.get('token');
+  const email = searchParams.get('email');
 
   useEffect(() => {
     if (!token) {
       setError('Token d\'activation manquant');
     }
-  }, [token]);
+  }, [token, email]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
