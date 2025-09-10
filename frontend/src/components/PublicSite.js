@@ -161,7 +161,7 @@ const HomePage = () => {
               <Link to="/admin" className="btn btn-primary">
                 Administration Plateforme
               </Link>
-              <Link to="/agency-admin" className="btn btn-secondary">
+              <Link to="/agency/admin" className="btn btn-secondary">
                 Espace Agence
               </Link>
             </div>
