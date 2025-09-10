@@ -228,7 +228,7 @@ const HomePage = () => {
               <div className="text-sm text-slate-600">
                 <p>Créez une agence depuis l'administration pour obtenir vos identifiants</p>
               </div>
-              <Link to="/agency" className="btn btn-secondary mt-4">
+              <Link to="/agency-admin" className="btn btn-secondary mt-4">
                 Accéder
               </Link>
             </div>
