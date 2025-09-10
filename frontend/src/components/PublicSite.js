@@ -391,20 +391,47 @@ const AgencyShowcase = () => {
       </div>
 
       {/* Custom Message Section */}
-      <div className="py-12 bg-white">
-        <div className="container">
-          <div className="text-center">
-            <h2>À propos de {agency.nom}</h2>
-            <div className="max-w-3xl mx-auto">
-              <p className="text-slate-600 text-lg leading-relaxed">
-                {agency.custom_message || 
-                  `Bienvenue chez ${agency.nom}. Nous sommes spécialisés dans la location de villas d'exception pour tous vos événements. Notre équipe est à votre disposition pour faire de votre événement un moment inoubliable.`
-                }
-              </p>
+      {(agency.custom_message || agency.custom_message_images?.length > 0) && (
+        <div className="py-12 bg-white">
+          <div className="container">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              {/* Text à gauche */}
+              <div>
+                <h2 className="text-3xl font-bold mb-6">À propos de {agency.nom}</h2>
+                <div className="prose prose-lg">
+                  <p className="text-slate-600 text-lg leading-relaxed">
+                    {agency.custom_message || 
+                      `Bienvenue chez ${agency.nom}. Nous sommes spécialisés dans la location de villas d'exception pour tous vos événements. Notre équipe est à votre disposition pour faire de votre événement un moment inoubliable.`
+                    }
+                  </p>
+                </div>
+              </div>
+
+              {/* Image à droite */}
+              <div>
+                {agency.custom_message_images && agency.custom_message_images.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-4">
+                    {agency.custom_message_images.slice(0, 2).map((image, index) => (
+                      <img
+                        key={index}
+                        src={image.startsWith('http') ? image : `${process.env.REACT_APP_BACKEND_URL}${image}`}
+                        alt={`${agency.nom} - À propos ${index + 1}`}
+                        className="w-full h-64 object-cover rounded-lg shadow-lg"
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <img 
+                    src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHw0fHxldmVudCUyMHZlbnVlfGVufDB8fHx8MTc1NzQ5OTEzMXww&ixlib=rb-4.1.0&q=85" 
+                    alt="À propos"
+                    className="w-full h-80 object-cover rounded-lg shadow-lg"
+                  />
+                )}
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Event Images Section */}
       <div className="py-12 bg-slate-50">
