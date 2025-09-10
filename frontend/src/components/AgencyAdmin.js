@@ -842,6 +842,10 @@ const VillaManagement = ({ agencyInfo }) => {
                           <img
                             key={index}
                             src={photo.startsWith('http') ? photo : `${process.env.REACT_APP_BACKEND_URL}${photo}`}
+                            onError={(e) => {
+                              console.error('Villa image failed to load:', photo);
+                              e.target.style.display = 'none';
+                            }}
                             alt={villa.nom}
                             className="w-16 h-16 object-cover rounded"
                           />
