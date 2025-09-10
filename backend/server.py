@@ -161,17 +161,35 @@ class VillaCreate(BaseModel):
 
 class Service(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    agency_id: str
     nom: str
     prix: float
     description: str
-    category: str  # "personnel", "repas", "equipement"
+    prix_type: str = "par_prestation"  # "par_jour" ou "par_prestation"
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ServiceCreate(BaseModel):
+    nom: str
+    prix: float
+    description: str
+    prix_type: str = "par_prestation"
 
 class Menu(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    agency_id: str
     nom: str
     prix: float
     description: str
-    type_repas: str  # "petit_dejeuner", "dejeuner", "diner", "buffet"
+    type_repas: str  # "menu", "diner", "collation", "repas_anniversaire", "buffet"
+    image_url: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class MenuCreate(BaseModel):
+    nom: str
+    prix: float
+    description: str
+    type_repas: str
+    image_url: Optional[str] = None
 
 class Reservation(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
