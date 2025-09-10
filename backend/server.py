@@ -832,6 +832,120 @@ async def get_menus():
     menus = await db.menus.find().to_list(1000)
     return [Menu(**menu) for menu in menus]
 
+# --- Agency Menus & Services Management ---
+
+@api_router.get("/agency/menus", response_model=List[Menu])
+async def get_agency_menus(current_user = Depends(get_current_user)):
+    """Get menus for current agency"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    menus = await db.menus.find({"agency_id": current_user["agency_id"]}).to_list(1000)
+    return [Menu(**menu) for menu in menus]
+
+@api_router.post("/agency/menus", response_model=Menu)
+async def create_agency_menu(menu_data: MenuCreate, current_user = Depends(get_current_user)):
+    """Create new menu for agency"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    menu_dict = menu_data.dict()
+    menu_dict.update({
+        "id": str(uuid.uuid4()),
+        "agency_id": current_user["agency_id"],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    await db.menus.insert_one(menu_dict)
+    return Menu(**menu_dict)
+
+@api_router.put("/agency/menus/{menu_id}", response_model=Menu)
+async def update_agency_menu(menu_id: str, menu_data: MenuCreate, current_user = Depends(get_current_user)):
+    """Update agency menu"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    existing_menu = await db.menus.find_one({"id": menu_id, "agency_id": current_user["agency_id"]})
+    if not existing_menu:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    
+    update_data = menu_data.dict()
+    await db.menus.update_one(
+        {"id": menu_id, "agency_id": current_user["agency_id"]},
+        {"$set": update_data}
+    )
+    
+    updated_menu = await db.menus.find_one({"id": menu_id})
+    return Menu(**updated_menu)
+
+@api_router.delete("/agency/menus/{menu_id}")
+async def delete_agency_menu(menu_id: str, current_user = Depends(get_current_user)):
+    """Delete agency menu"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    result = await db.menus.delete_one({"id": menu_id, "agency_id": current_user["agency_id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Menu not found")
+    
+    return {"message": "Menu deleted successfully"}
+
+@api_router.get("/agency/services", response_model=List[Service])
+async def get_agency_services(current_user = Depends(get_current_user)):
+    """Get services for current agency"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    services = await db.services.find({"agency_id": current_user["agency_id"]}).to_list(1000)
+    return [Service(**service) for service in services]
+
+@api_router.post("/agency/services", response_model=Service)
+async def create_agency_service(service_data: ServiceCreate, current_user = Depends(get_current_user)):
+    """Create new service for agency"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    service_dict = service_data.dict()
+    service_dict.update({
+        "id": str(uuid.uuid4()),
+        "agency_id": current_user["agency_id"],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    })
+    
+    await db.services.insert_one(service_dict)
+    return Service(**service_dict)
+
+@api_router.put("/agency/services/{service_id}", response_model=Service)
+async def update_agency_service(service_id: str, service_data: ServiceCreate, current_user = Depends(get_current_user)):
+    """Update agency service"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    existing_service = await db.services.find_one({"id": service_id, "agency_id": current_user["agency_id"]})
+    if not existing_service:
+        raise HTTPException(status_code=404, detail="Service not found")
+    
+    update_data = service_data.dict()
+    await db.services.update_one(
+        {"id": service_id, "agency_id": current_user["agency_id"]},
+        {"$set": update_data}
+    )
+    
+    updated_service = await db.services.find_one({"id": service_id})
+    return Service(**updated_service)
+
+@api_router.delete("/agency/services/{service_id}")
+async def delete_agency_service(service_id: str, current_user = Depends(get_current_user)):
+    """Delete agency service"""
+    if current_user["role"] != UserRole.AGENCY_ADMIN:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    result = await db.services.delete_one({"id": service_id, "agency_id": current_user["agency_id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Service not found")
+    
+    return {"message": "Service deleted successfully"}
+
 # Include the router in the main app
 app.include_router(api_router)
 
