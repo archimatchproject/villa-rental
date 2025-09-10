@@ -899,8 +899,11 @@ const ReservationManagement = ({ agencyInfo }) => {
 const VitrineCustomization = ({ agencyInfo }) => {
   const [activeTab, setActiveTab] = useState('general');
   const [loading, setLoading] = useState(false);
+  const [publishLoading, setPublishLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [vitrineLinks, setVitrineLinks] = useState({ vitrine_url: '', preview_url: '' });
+  const [isPublished, setIsPublished] = useState(agencyInfo?.is_vitrine_published || false);
   
   const [vitrineData, setVitrineData] = useState({
     logo_url: agencyInfo?.logo_url || '',
