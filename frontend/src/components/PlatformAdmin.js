@@ -158,7 +158,16 @@ const PlatformDashboard = () => {
       const response = await axios.get('/platform/agencies');
       setAgencies(response.data);
     } catch (err) {
-      setError('Erreur lors du chargement des agences');
+      if (err.response?.status === 401) {
+        setError('Session expirée. Redirection vers la page de connexion...');
+        localStorage.removeItem('platform_token');
+        delete axios.defaults.headers.common['Authorization'];
+        setTimeout(() => {
+          navigate('/admin/login');
+        }, 2000);
+      } else {
+        setError('Erreur lors du chargement des agences');
+      }
     } finally {
       setLoading(false);
     }
