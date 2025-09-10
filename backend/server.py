@@ -100,6 +100,10 @@ class Agency(BaseModel):
     
     # Featured villas (order for homepage)
     featured_villa_order: List[str] = []
+    
+    # Publication status
+    is_vitrine_published: bool = False
+    vitrine_last_updated: Optional[datetime] = None
 
 class AgencyCreate(BaseModel):
     nom: str
