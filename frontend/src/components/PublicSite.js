@@ -231,37 +231,25 @@ const AgencyShowcase = () => {
         </div>
       </nav>
 
-      {/* Hero Section with Images */}
-      <div className="hero">
-        <div className="container">
-          <div className="hero-content">
-            <h1 className="hero-title">{agency.nom}</h1>
-            <p className="hero-subtitle">
-              Des villas d'exception pour vos événements les plus mémorables
-            </p>
-            <Link to={`/agency/${agency.id}/villas`} className="btn btn-primary">
-              Découvrir nos villas
-            </Link>
+      {/* Hero Section avec Slider */}
+      <div className="relative">
+        {agency.slider_images && agency.slider_images.length > 0 ? (
+          <ImageSlider images={agency.slider_images} agencyName={agency.nom} />
+        ) : (
+          <div className="hero">
+            <div className="container">
+              <div className="hero-content">
+                <h1 className="hero-title">{agency.nom}</h1>
+                <p className="hero-subtitle">
+                  Des villas d'exception pour vos événements les plus mémorables
+                </p>
+                <Link to={`/agency/${agency.id}/villas`} className="btn btn-primary">
+                  Découvrir nos villas
+                </Link>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Image Slider Section */}
-      <div className="py-12 bg-white">
-        <div className="container">
-          <div className="grid grid-cols-2 gap-8 mb-12">
-            <img 
-              src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjB2aWxsYXxlbnwwfHx8fDE3NTc0OTkxMjV8MA&ixlib=rb-4.1.0&q=85" 
-              alt="Villa de luxe"
-              className="w-full h-64 object-cover rounded-lg shadow-lg"
-            />
-            <img 
-              src="https://images.unsplash.com/photo-1613977257365-aaae5a9817ff?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwyfHxsdXh1cnklMjB2aWxsYXxlbnwwfHx8fDE3NTc0OTkxMjV8MA&ixlib=rb-4.1.0&q=85" 
-              alt="Villa avec piscine"
-              className="w-full h-64 object-cover rounded-lg shadow-lg"
-            />
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Villas Available Section */}
