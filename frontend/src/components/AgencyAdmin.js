@@ -194,6 +194,7 @@ const AgencyNavbar = ({ agencyInfo }) => {
           <ul className="navbar-nav">
             <li><Link to="/agency/dashboard" className="nav-link">Tableau de bord</Link></li>
             <li><Link to="/agency/villas" className="nav-link">Villas</Link></li>
+            <li><Link to="/agency/repas-services" className="nav-link">Repas et Services</Link></li>
             <li><Link to="/agency/reservations" className="nav-link">Réservations</Link></li>
             <li><Link to="/agency/vitrine" className="nav-link">Vitrine</Link></li>
           </ul>
