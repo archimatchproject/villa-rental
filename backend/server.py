@@ -166,6 +166,7 @@ class Service(BaseModel):
     prix: float
     description: str
     prix_type: str = "par_prestation"  # "par_jour" ou "par_prestation"
+    category: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ServiceCreate(BaseModel):
@@ -173,6 +174,7 @@ class ServiceCreate(BaseModel):
     prix: float
     description: str
     prix_type: str = "par_prestation"
+    category: str
 
 class Menu(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
