@@ -368,6 +368,11 @@ const VillaManagement = ({ agencyInfo }) => {
           
           setUploadedImages(prev => [...prev, response.data.url]);
           console.log('Image uploaded:', response.data.url); // Debug log
+          
+          // Force a re-render to show the image immediately
+          setTimeout(() => {
+            setUploadedImages(current => [...current]);
+          }, 100);
         } catch (err) {
           console.error('Upload error:', err); // Debug log
           setError(`Erreur lors du téléchargement de ${file.name}: ${err.response?.data?.detail || err.message}`);
