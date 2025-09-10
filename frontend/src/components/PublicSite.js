@@ -1,0 +1,582 @@
+import React, { useState, useEffect } from 'react';
+import { Routes, Route, Link, useParams, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+const PublicSite = () => {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/agency/:agencyId" element={<AgencyShowcase />} />
+      <Route path="/agency/:agencyId/villas" element={<VillaListings />} />
+      <Route path="/agency/:agencyId/villa/:villaId" element={<VillaDetails />} />
+      <Route path="/agency/:agencyId/contact" element={<ContactPage />} />
+      <Route path="/booking/:villaId" element={<BookingProcess />} />
+    </Routes>
+  );
+};
+
+const HomePage = () => {
+  const [agencies, setAgencies] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // For demo purposes, we'll show a welcome page
+    // In a real scenario, you might want to list all agencies or have a different approach
+    setLoading(false);
+  }, []);
+
+  return (
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <div className="hero">
+        <div className="container">
+          <div className="hero-content">
+            <h1 className="hero-title">Villa Rental Platform</h1>
+            <p className="hero-subtitle">
+              Découvrez des villas d'exception pour vos événements les plus mémorables
+            </p>
+            <div className="flex gap-4 justify-center mt-8">
+              <Link to="/admin" className="btn btn-primary">
+                Administration Plateforme
+              </Link>
+              <Link to="/agency" className="btn btn-secondary">
+                Espace Agence
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Features Section */}
+      <div className="py-12 bg-white">
+        <div className="container">
+          <div className="text-center mb-12">
+            <h2>Notre Plateforme</h2>
+            <p className="text-slate-600">Une solution complète pour la location de villas événementielles</p>
+          </div>
+
+          <div className="grid grid-cols-3">
+            <div className="card text-center">
+              <div className="text-4xl mb-4">🏛️</div>
+              <h3 className="card-title text-lg">Administration</h3>
+              <p className="text-slate-600">
+                Gestion centralisée des agences partenaires
+              </p>
+            </div>
+
+            <div className="card text-center">
+              <div className="text-4xl mb-4">🏡</div>
+              <h3 className="card-title text-lg">Gestion Agences</h3>
+              <p className="text-slate-600">
+                Outils complets pour gérer vos villas et réservations
+              </p>
+            </div>
+
+            <div className="card text-center">
+              <div className="text-4xl mb-4">🎉</div>
+              <h3 className="card-title text-lg">Réservations</h3>
+              <p className="text-slate-600">
+                Processus de réservation simple en 3 étapes
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Demo Section */}
+      <div className="py-12 bg-slate-50">
+        <div className="container text-center">
+          <h2>Comptes de démonstration</h2>
+          <p className="text-slate-600 mb-8">Testez la plateforme avec ces comptes</p>
+
+          <div className="grid grid-cols-2 max-w-2xl mx-auto">
+            <div className="card">
+              <h3 className="card-title text-lg">Admin Plateforme</h3>
+              <div className="text-sm text-slate-600 space-y-1">
+                <div><strong>Email:</strong> admin@villarental.com</div>
+                <div><strong>Mot de passe:</strong> admin123</div>
+              </div>
+              <Link to="/admin" className="btn btn-primary mt-4">
+                Accéder
+              </Link>
+            </div>
+
+            <div className="card">
+              <h3 className="card-title text-lg">Agence</h3>
+              <div className="text-sm text-slate-600">
+                <p>Créez une agence depuis l'administration pour obtenir vos identifiants</p>
+              </div>
+              <Link to="/agency" className="btn btn-secondary mt-4">
+                Accéder
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const AgencyShowcase = () => {
+  const { agencyId } = useParams();
+  const [agency, setAgency] = useState(null);
+  const [villas, setVillas] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetchAgencyData();
+  }, [agencyId]);
+
+  const fetchAgencyData = async () => {
+    try {
+      const [agencyResponse, villasResponse] = await Promise.all([
+        axios.get(`/public/agencies/${agencyId}`),
+        axios.get(`/public/agencies/${agencyId}/villas`)
+      ]);
+
+      setAgency(agencyResponse.data);
+      setVillas(villasResponse.data);
+    } catch (err) {
+      setError('Agence non trouvée');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="loading">
+          <div className="spinner"></div>
+          Chargement...
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-6xl mb-4">😞</div>
+          <h1 className="text-2xl font-bold text-slate-800 mb-2">Agence non trouvée</h1>
+          <p className="text-slate-600">L'agence que vous recherchez n'existe pas ou n'est pas active.</p>
+          <Link to="/" className="btn btn-primary mt-4">
+            Retour à l'accueil
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      {/* Navbar */}
+      <nav className="navbar">
+        <div className="container">
+          <div className="navbar-content">
+            <Link to={`/agency/${agency.id}`} className="navbar-brand">
+              {agency.nom}
+            </Link>
+            
+            <ul className="navbar-nav">
+              <li><Link to={`/agency/${agency.id}`} className="nav-link">Accueil</Link></li>
+              <li><Link to={`/agency/${agency.id}/villas`} className="nav-link">Nos Villas</Link></li>
+              <li><Link to={`/agency/${agency.id}/contact`} className="nav-link">Contact</Link></li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section with Images */}
+      <div className="hero">
+        <div className="container">
+          <div className="hero-content">
+            <h1 className="hero-title">{agency.nom}</h1>
+            <p className="hero-subtitle">
+              Des villas d'exception pour vos événements les plus mémorables
+            </p>
+            <Link to={`/agency/${agency.id}/villas`} className="btn btn-primary">
+              Découvrir nos villas
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Image Slider Section */}
+      <div className="py-12 bg-white">
+        <div className="container">
+          <div className="grid grid-cols-2 gap-8 mb-12">
+            <img 
+              src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjB2aWxsYXxlbnwwfHx8fDE3NTc0OTkxMjV8MA&ixlib=rb-4.1.0&q=85" 
+              alt="Villa de luxe"
+              className="w-full h-64 object-cover rounded-lg shadow-lg"
+            />
+            <img 
+              src="https://images.unsplash.com/photo-1613977257365-aaae5a9817ff?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwyfHxsdXh1cnklMjB2aWxsYXxlbnwwfHx8fDE3NTc0OTkxMjV8MA&ixlib=rb-4.1.0&q=85" 
+              alt="Villa avec piscine"
+              className="w-full h-64 object-cover rounded-lg shadow-lg"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Villas Available Section */}
+      <div className="py-12 bg-slate-50">
+        <div className="container">
+          <div className="text-center mb-12">
+            <h2>Nos Villas Disponibles</h2>
+            <p className="text-slate-600">Sélectionnez la villa parfaite pour votre événement</p>
+          </div>
+
+          {villas.length === 0 ? (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">🏡</div>
+              <h3 className="text-xl font-semibold mb-2">Aucune villa disponible</h3>
+              <p className="text-slate-600">Cette agence n'a pas encore ajouté de villas.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-6">
+              {villas.slice(0, 6).map((villa) => (
+                <VillaCard key={villa.id} villa={villa} agencyId={agency.id} />
+              ))}
+            </div>
+          )}
+
+          {villas.length > 6 && (
+            <div className="text-center mt-8">
+              <Link to={`/agency/${agency.id}/villas`} className="btn btn-primary">
+                Voir toutes les villas ({villas.length})
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Custom Message Section */}
+      <div className="py-12 bg-white">
+        <div className="container">
+          <div className="text-center">
+            <h2>À propos de {agency.nom}</h2>
+            <div className="max-w-3xl mx-auto">
+              <p className="text-slate-600 text-lg leading-relaxed">
+                {agency.custom_message || 
+                  `Bienvenue chez ${agency.nom}. Nous sommes spécialisés dans la location de villas d'exception pour tous vos événements. Notre équipe est à votre disposition pour faire de votre événement un moment inoubliable.`
+                }
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Event Images Section */}
+      <div className="py-12 bg-slate-50">
+        <div className="container">
+          <h2 className="text-center mb-12">Nos Événements</h2>
+          <div className="grid grid-cols-2 gap-8">
+            <img 
+              src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwxfHxldmVudCUyMHZlbnVlfGVufDB8fHx8MTc1NzQ5OTEzMXww&ixlib=rb-4.1.0&q=85" 
+              alt="Dîner élégant"
+              className="w-full h-64 object-cover rounded-lg shadow-lg"
+            />
+            <img 
+              src="https://images.unsplash.com/photo-1665607437981-973dcd6a22bb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwzfHxldmVudCUyMHZlbnVlfGVufDB8fHx8MTc1NzQ5OTEzMXww&ixlib=rb-4.1.0&q=85" 
+              alt="Réception de mariage"
+              className="w-full h-64 object-cover rounded-lg shadow-lg"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="bg-slate-800 text-white py-12">
+        <div className="container">
+          <div className="grid grid-cols-3">
+            <div>
+              <h3 className="text-xl font-semibold mb-4">{agency.nom}</h3>
+              <p className="text-slate-300">{agency.adresse}</p>
+            </div>
+            
+            <div>
+              <h4 className="font-semibold mb-4">Contact</h4>
+              <div className="text-slate-300 space-y-2">
+                <div>📧 {agency.email}</div>
+                <div>📞 {agency.telephone}</div>
+              </div>
+            </div>
+            
+            <div>
+              <h4 className="font-semibold mb-4">Navigation</h4>
+              <div className="space-y-2">
+                <Link to={`/agency/${agency.id}`} className="block text-slate-300 hover:text-white">Accueil</Link>
+                <Link to={`/agency/${agency.id}/villas`} className="block text-slate-300 hover:text-white">Nos Villas</Link>
+                <Link to={`/agency/${agency.id}/contact`} className="block text-slate-300 hover:text-white">Contact</Link>
+              </div>
+            </div>
+          </div>
+          
+          <div className="border-t border-slate-700 mt-8 pt-8 text-center text-slate-400">
+            <p>&copy; 2024 {agency.nom}. Tous droits réservés.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+const VillaCard = ({ villa, agencyId }) => {
+  const defaultImage = "https://images.unsplash.com/photo-1613977257592-4871e5fcd7c4?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzF8MHwxfHNlYXJjaHwzfHxsdXh1cnklMjB2aWxsYXxlbnwwfHx8fDE3NTc0OTkxMjV8MA&ixlib=rb-4.1.0&q=85";
+  
+  return (
+    <div className="card hover:shadow-xl transition-all duration-300">
+      <div className="aspect-ratio-16-9 mb-4 overflow-hidden rounded-lg">
+        <img 
+          src={villa.photos.length > 0 ? `${process.env.REACT_APP_BACKEND_URL}${villa.photos[0]}` : defaultImage}
+          alt={villa.nom}
+          className="w-full h-48 object-cover"
+        />
+      </div>
+      
+      <div className="flex items-center gap-2 mb-2">
+        <h3 className="font-semibold text-lg">{villa.nom}</h3>
+        {villa.is_featured && (
+          <span className="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">
+            ⭐
+          </span>
+        )}
+      </div>
+      
+      <p className="text-slate-600 text-sm mb-3 line-clamp-2">{villa.description}</p>
+      
+      <div className="text-sm text-slate-500 space-y-1 mb-4">
+        <div>📍 {villa.localisation}</div>
+        <div>👥 {villa.capacite} personnes</div>
+        <div className="font-semibold text-blue-600">💰 {villa.tarif_jour}€/jour</div>
+      </div>
+      
+      <Link 
+        to={`/booking/${villa.id}`}
+        className="btn btn-primary w-full"
+      >
+        Réserver
+      </Link>
+    </div>
+  );
+};
+
+const VillaListings = () => {
+  const { agencyId } = useParams();
+  const [agency, setAgency] = useState(null);
+  const [villas, setVillas] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchData();
+  }, [agencyId]);
+
+  const fetchData = async () => {
+    try {
+      const [agencyResponse, villasResponse] = await Promise.all([
+        axios.get(`/public/agencies/${agencyId}`),
+        axios.get(`/public/agencies/${agencyId}/villas`)
+      ]);
+
+      setAgency(agencyResponse.data);
+      setVillas(villasResponse.data);
+    } catch (err) {
+      console.error('Error fetching data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="loading">
+          <div className="spinner"></div>
+          Chargement...
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      {agency && (
+        <nav className="navbar">
+          <div className="container">
+            <div className="navbar-content">
+              <Link to={`/agency/${agency.id}`} className="navbar-brand">
+                {agency.nom}
+              </Link>
+              
+              <ul className="navbar-nav">
+                <li><Link to={`/agency/${agency.id}`} className="nav-link">Accueil</Link></li>
+                <li><Link to={`/agency/${agency.id}/villas`} className="nav-link active">Nos Villas</Link></li>
+                <li><Link to={`/agency/${agency.id}/contact`} className="nav-link">Contact</Link></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+      )}
+
+      <div className="container py-8">
+        <div className="mb-8">
+          <h1>Nos Villas</h1>
+          <p className="text-slate-600">Découvrez notre collection de villas d'exception</p>
+        </div>
+
+        {villas.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="text-6xl mb-4">🏡</div>
+            <h3 className="text-xl font-semibold mb-2">Aucune villa disponible</h3>
+            <p className="text-slate-600">Cette agence n'a pas encore ajouté de villas.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-3 gap-6">
+            {villas.map((villa) => (
+              <VillaCard key={villa.id} villa={villa} agencyId={agencyId} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const VillaDetails = () => {
+  // This component would show detailed villa information
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="card text-center">
+        <div className="text-6xl mb-4">🏗️</div>
+        <h2>Page villa détaillée</h2>
+        <p className="text-slate-600">Cette page sera développée dans la prochaine phase.</p>
+      </div>
+    </div>
+  );
+};
+
+const ContactPage = () => {
+  const { agencyId } = useParams();
+  const [agency, setAgency] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchAgency();
+  }, [agencyId]);
+
+  const fetchAgency = async () => {
+    try {
+      const response = await axios.get(`/public/agencies/${agencyId}`);
+      setAgency(response.data);
+    } catch (err) {
+      console.error('Error fetching agency:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="loading">
+          <div className="spinner"></div>
+          Chargement...
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      {agency && (
+        <nav className="navbar">
+          <div className="container">
+            <div className="navbar-content">
+              <Link to={`/agency/${agency.id}`} className="navbar-brand">
+                {agency.nom}
+              </Link>
+              
+              <ul className="navbar-nav">
+                <li><Link to={`/agency/${agency.id}`} className="nav-link">Accueil</Link></li>
+                <li><Link to={`/agency/${agency.id}/villas`} className="nav-link">Nos Villas</Link></li>
+                <li><Link to={`/agency/${agency.id}/contact`} className="nav-link active">Contact</Link></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+      )}
+
+      <div className="container py-8">
+        <div className="mb-8">
+          <h1>Contactez-nous</h1>
+          <p className="text-slate-600">Nous sommes à votre disposition pour répondre à vos questions</p>
+        </div>
+
+        <div className="grid grid-cols-2 gap-8">
+          <div className="card">
+            <h3 className="card-title">Informations de contact</h3>
+            {agency && (
+              <div className="space-y-4">
+                <div>
+                  <strong>Adresse :</strong>
+                  <p className="text-slate-600">{agency.adresse}</p>
+                </div>
+                <div>
+                  <strong>Email :</strong>
+                  <p className="text-slate-600">{agency.email}</p>
+                </div>
+                <div>
+                  <strong>Téléphone :</strong>
+                  <p className="text-slate-600">{agency.telephone}</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="card">
+            <h3 className="card-title">Formulaire de contact</h3>
+            <form>
+              <div className="form-group">
+                <label className="form-label">Nom</label>
+                <input type="text" className="form-input" required />
+              </div>
+              
+              <div className="form-group">
+                <label className="form-label">Email</label>
+                <input type="email" className="form-input" required />
+              </div>
+              
+              <div className="form-group">
+                <label className="form-label">Message</label>
+                <textarea className="form-textarea" rows="4" required></textarea>
+              </div>
+              
+              <button type="submit" className="btn btn-primary">
+                Envoyer le message
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const BookingProcess = () => {
+  // This component would handle the 3-step booking process
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="card text-center">
+        <div className="text-6xl mb-4">🎯</div>
+        <h2>Processus de réservation</h2>
+        <p className="text-slate-600">Le processus de réservation en 3 étapes sera développé dans la prochaine phase.</p>
+      </div>
+    </div>
+  );
+};
+
+export default PublicSite;
