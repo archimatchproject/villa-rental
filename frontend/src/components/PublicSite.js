@@ -359,7 +359,7 @@ const AgencyShowcase = () => {
       </div>
 
       {/* Villas Available Section */}
-      <div className="py-12 bg-slate-50">
+      <div id="villas" className="py-12 bg-slate-50">
         <div className="container">
           <div className="text-center mb-12">
             <h2>Nos Villas Disponibles</h2>
