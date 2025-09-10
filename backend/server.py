@@ -249,9 +249,9 @@ def send_email(to_email: str, subject: str, html_content: str):
         logger.error(f"Failed to send email: {str(e)}")
         return False
 
-def generate_activation_email(agency_name: str, admin_name: str, activation_token: str):
+def generate_activation_email(agency_name: str, admin_name: str, activation_token: str, email: str):
     """Generate activation email HTML content"""
-    activation_url = f"{os.environ.get('FRONTEND_URL', 'http://localhost:3000')}/activate?token={activation_token}"
+    activation_url = f"{os.environ.get('FRONTEND_URL', 'http://localhost:3000')}/activate?token={activation_token}&email={email}"
     
     return f"""
     <html>
