@@ -43,9 +43,6 @@ security = HTTPBearer()
 # Create the main app
 app = FastAPI(title="Villa Rental Platform API")
 
-# Serve static files (uploads)
-app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
-
 # Create router
 api_router = APIRouter(prefix="/api")
 
