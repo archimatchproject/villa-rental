@@ -24,8 +24,8 @@ function App() {
           {/* Platform Admin Routes */}
           <Route path="/admin/*" element={<PlatformAdmin />} />
           
-          {/* Agency Admin Routes - More specific path */}
-          <Route path="/agency/admin/*" element={<AgencyAdmin />} />
+          {/* Agency Admin Routes */}
+          <Route path="/agency/*" element={<AgencyAdmin />} />
           
           {/* Account Activation */}
           <Route path="/activate" element={<ActivateAccount />} />
