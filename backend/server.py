@@ -350,7 +350,9 @@ async def create_agency(
     
     activation_link = None
     if is_simulation:
-        activation_link = f"{os.environ.get('FRONTEND_URL', 'http://localhost:3000')}/activate?token={activation_token}&email={agency_data.email}"
+        # Use the actual frontend URL instead of localhost
+        frontend_url = os.environ.get('FRONTEND_URL', 'https://event-villas-1.preview.emergentagent.com')
+        activation_link = f"{frontend_url}/activate?token={activation_token}&email={agency_data.email}"
     
     return AgencyCreateResponse(
         agency=Agency(**agency_dict),
