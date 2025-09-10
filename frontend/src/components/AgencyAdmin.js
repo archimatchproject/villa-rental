@@ -1151,6 +1151,138 @@ const VitrineCustomization = ({ agencyInfo }) => {
               </div>
             )}
 
+            {activeTab === 'publication' && (
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Gestion de la Publication</h3>
+                
+                {/* Publication Status */}
+                <div className="bg-slate-50 rounded-lg p-6 mb-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h4 className="font-medium text-lg">Statut de votre vitrine</h4>
+                      <p className="text-slate-600">
+                        {isPublished 
+                          ? 'Votre vitrine est actuellement visible par vos clients'
+                          : 'Votre vitrine est en mode brouillon, non visible publiquement'
+                        }
+                      </p>
+                    </div>
+                    <div className={`px-4 py-2 rounded-full text-sm font-medium ${
+                      isPublished 
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {isPublished ? '🟢 Publiée' : '🟡 Brouillon'}
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-3">
+                    <button
+                      onClick={handlePublishToggle}
+                      className={`btn ${isPublished ? 'btn-secondary' : 'btn-success'}`}
+                      disabled={publishLoading}
+                    >
+                      {publishLoading ? (
+                        <div className="loading">
+                          <div className="spinner"></div>
+                          {isPublished ? 'Dépublication...' : 'Publication...'}
+                        </div>
+                      ) : (
+                        <>
+                          {isPublished ? '📤 Dépublier' : '🚀 Publier'}
+                        </>
+                      )}
+                    </button>
+                    
+                    <button
+                      onClick={handlePreview}
+                      className="btn btn-primary"
+                      disabled={!vitrineLinks.preview_url}
+                    >
+                      👁️ Prévisualiser
+                    </button>
+                  </div>
+                </div>
+
+                {/* Vitrine Links */}
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-medium mb-3">🔗 Lien de votre vitrine</h4>
+                    <div className="bg-white border border-slate-200 rounded-lg p-4">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="text"
+                          value={vitrineLinks.vitrine_url}
+                          readOnly
+                          className="form-input flex-1 bg-slate-50"
+                        />
+                        <button
+                          onClick={() => copyToClipboard(vitrineLinks.vitrine_url)}
+                          className="btn btn-secondary text-sm px-3 py-2"
+                        >
+                          📋 Copier
+                        </button>
+                        {isPublished && (
+                          <button
+                            onClick={() => window.open(vitrineLinks.vitrine_url, '_blank')}
+                            className="btn btn-primary text-sm px-3 py-2"
+                          >
+                            🌐 Ouvrir
+                          </button>
+                        )}
+                      </div>
+                      <div className="text-sm text-slate-500 mt-2">
+                        {isPublished 
+                          ? 'Partagez ce lien avec vos clients pour qu\'ils accèdent à votre vitrine'
+                          : 'Ce lien sera accessible après publication'
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-medium mb-3">🔍 Lien de prévisualisation</h4>
+                    <div className="bg-white border border-slate-200 rounded-lg p-4">
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="text"
+                          value={vitrineLinks.preview_url}
+                          readOnly
+                          className="form-input flex-1 bg-slate-50"
+                        />
+                        <button
+                          onClick={() => copyToClipboard(vitrineLinks.preview_url)}
+                          className="btn btn-secondary text-sm px-3 py-2"
+                        >
+                          📋 Copier
+                        </button>
+                        <button
+                          onClick={handlePreview}
+                          className="btn btn-primary text-sm px-3 py-2"
+                        >
+                          👁️ Prévisualiser
+                        </button>
+                      </div>
+                      <div className="text-sm text-slate-500 mt-2">
+                        Utilisez ce lien pour prévisualiser votre vitrine avant publication
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Instructions */}
+                <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <h4 className="font-medium text-blue-900 mb-2">📋 Instructions</h4>
+                  <ul className="text-sm text-blue-800 space-y-1">
+                    <li>• <strong>Prévisualisation :</strong> Testez votre vitrine avant de la rendre publique</li>
+                    <li>• <strong>Publication :</strong> Rendez votre vitrine accessible à vos clients</li>
+                    <li>• <strong>Partage :</strong> Copiez et partagez le lien avec vos clients</li>
+                    <li>• <strong>Modification :</strong> Vous pouvez modifier votre vitrine même après publication</li>
+                  </ul>
+                </div>
+              </div>
+            )}
+
             {activeTab === 'slider' && (
               <div>
                 <h3 className="text-lg font-semibold mb-4">Images du Slider</h3>
