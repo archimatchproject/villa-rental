@@ -900,6 +900,535 @@ const ReservationManagement = ({ agencyInfo }) => {
   );
 };
 
+const RepasServices = ({ agencyInfo }) => {
+  const [activeSection, setActiveSection] = useState('overview');
+  const [menus, setMenus] = useState([]);
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  // Form states
+  const [showMenuForm, setShowMenuForm] = useState(false);
+  const [showServiceForm, setShowServiceForm] = useState(false);
+  const [editingMenu, setEditingMenu] = useState(null);
+  const [editingService, setEditingService] = useState(null);
+
+  const [menuForm, setMenuForm] = useState({
+    nom: '',
+    prix: '',
+    description: '',
+    type_repas: 'menu',
+    image_url: ''
+  });
+
+  const [serviceForm, setServiceForm] = useState({
+    nom: '',
+    prix: '',
+    description: '',
+    prix_type: 'par_prestation'
+  });
+
+  useEffect(() => {
+    fetchMenusAndServices();
+  }, []);
+
+  const fetchMenusAndServices = async () => {
+    try {
+      const [menusResponse, servicesResponse] = await Promise.all([
+        axios.get('/agency/menus'),
+        axios.get('/agency/services')
+      ]);
+      setMenus(menusResponse.data);
+      setServices(servicesResponse.data);
+    } catch (err) {
+      setError('Erreur lors du chargement des données');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleMenuSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    try {
+      const menuData = {
+        ...menuForm,
+        prix: parseFloat(menuForm.prix)
+      };
+
+      if (editingMenu) {
+        await axios.put(`/agency/menus/${editingMenu.id}`, menuData);
+        setSuccess('Repas modifié avec succès !');
+      } else {
+        await axios.post('/agency/menus', menuData);
+        setSuccess('Repas ajouté avec succès !');
+      }
+
+      resetMenuForm();
+      fetchMenusAndServices();
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Erreur lors de la sauvegarde du repas');
+    }
+  };
+
+  const handleServiceSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    try {
+      const serviceData = {
+        ...serviceForm,
+        prix: parseFloat(serviceForm.prix)
+      };
+
+      if (editingService) {
+        await axios.put(`/agency/services/${editingService.id}`, serviceData);
+        setSuccess('Service modifié avec succès !');
+      } else {
+        await axios.post('/agency/services', serviceData);
+        setSuccess('Service ajouté avec succès !');
+      }
+
+      resetServiceForm();
+      fetchMenusAndServices();
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Erreur lors de la sauvegarde du service');
+    }
+  };
+
+  const resetMenuForm = () => {
+    setMenuForm({
+      nom: '',
+      prix: '',
+      description: '',
+      type_repas: 'menu',
+      image_url: ''
+    });
+    setEditingMenu(null);
+    setShowMenuForm(false);
+  };
+
+  const resetServiceForm = () => {
+    setServiceForm({
+      nom: '',
+      prix: '',
+      description: '',
+      prix_type: 'par_prestation'
+    });
+    setEditingService(null);
+    setShowServiceForm(false);
+  };
+
+  const handleEditMenu = (menu) => {
+    setMenuForm({
+      nom: menu.nom,
+      prix: menu.prix.toString(),
+      description: menu.description,
+      type_repas: menu.type_repas,
+      image_url: menu.image_url || ''
+    });
+    setEditingMenu(menu);
+    setShowMenuForm(true);
+  };
+
+  const handleEditService = (service) => {
+    setServiceForm({
+      nom: service.nom,
+      prix: service.prix.toString(),
+      description: service.description,
+      prix_type: service.prix_type
+    });
+    setEditingService(service);
+    setShowServiceForm(true);
+  };
+
+  const handleDeleteMenu = async (menuId) => {
+    if (!window.confirm('Êtes-vous sûr de vouloir supprimer ce repas ?')) return;
+
+    try {
+      await axios.delete(`/agency/menus/${menuId}`);
+      setSuccess('Repas supprimé avec succès !');
+      fetchMenusAndServices();
+    } catch (err) {
+      setError('Erreur lors de la suppression du repas');
+    }
+  };
+
+  const handleDeleteService = async (serviceId) => {
+    if (!window.confirm('Êtes-vous sûr de vouloir supprimer ce service ?')) return;
+
+    try {
+      await axios.delete(`/agency/services/${serviceId}`);
+      setSuccess('Service supprimé avec succès !');
+      fetchMenusAndServices();
+    } catch (err) {
+      setError('Erreur lors de la suppression du service');
+    }
+  };
+
+  const handleImageUpload = async (file) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await axios.post('/agency/upload-image', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      setMenuForm(prev => ({ ...prev, image_url: response.data.url }));
+      setSuccess('Image uploadée avec succès !');
+    } catch (err) {
+      setError('Erreur lors de l\'upload de l\'image');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen">
+        <AgencyNavbar agencyInfo={agencyInfo} />
+        <div className="flex items-center justify-center py-12">
+          <div className="loading">
+            <div className="spinner"></div>
+            Chargement...
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen">
+      <AgencyNavbar agencyInfo={agencyInfo} />
+      
+      <div className="container py-8">
+        <div className="mb-8">
+          <h2>Repas et Services</h2>
+          <p className="text-slate-600">Gérez les repas et services proposés à vos clients</p>
+        </div>
+
+        {error && <div className="alert alert-error mb-6">{error}</div>}
+        {success && <div className="alert alert-success mb-6">{success}</div>}
+
+        {/* Action Buttons */}
+        <div className="flex gap-4 mb-8">
+          <button
+            onClick={() => {
+              resetMenuForm();
+              setShowMenuForm(true);
+            }}
+            className="btn btn-primary"
+          >
+            🍽️ Ajouter un Repas
+          </button>
+          <button
+            onClick={() => {
+              resetServiceForm();
+              setShowServiceForm(true);
+            }}
+            className="btn btn-success"
+          >
+            🔧 Ajouter un Service
+          </button>
+        </div>
+
+        {/* Menu Form */}
+        {showMenuForm && (
+          <div className="card mb-8 fade-in">
+            <div className="card-header">
+              <h3 className="card-title">
+                {editingMenu ? 'Modifier le Repas' : 'Nouveau Repas'}
+              </h3>
+              <button
+                onClick={resetMenuForm}
+                className="btn btn-secondary text-sm"
+              >
+                Annuler
+              </button>
+            </div>
+
+            <form onSubmit={handleMenuSubmit}>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="form-group">
+                  <label className="form-label">Nom du repas</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={menuForm.nom}
+                    onChange={(e) => setMenuForm({...menuForm, nom: e.target.value})}
+                    required
+                    placeholder="Menu Gastronomique"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Type de repas</label>
+                  <select
+                    className="form-select"
+                    value={menuForm.type_repas}
+                    onChange={(e) => setMenuForm({...menuForm, type_repas: e.target.value})}
+                  >
+                    <option value="menu">Menu</option>
+                    <option value="diner">Dîner</option>
+                    <option value="collation">Collation</option>
+                    <option value="repas_anniversaire">Repas d'anniversaire</option>
+                    <option value="buffet">Buffet</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Prix par personne (€)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  className="form-input"
+                  value={menuForm.prix}
+                  onChange={(e) => setMenuForm({...menuForm, prix: e.target.value})}
+                  required
+                  min="0"
+                  placeholder="25.00"
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Description détaillée du repas</label>
+                <textarea
+                  className="form-textarea"
+                  rows="6"
+                  value={menuForm.description}
+                  onChange={(e) => setMenuForm({...menuForm, description: e.target.value})}
+                  required
+                  placeholder="Entrée: Salade César&#10;Plat principal: Filet de saumon grillé avec légumes&#10;Dessert: Tarte au chocolat&#10;Boissons: 2 boissons par personne au choix"
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Image du repas</label>
+                {menuForm.image_url && (
+                  <div className="mb-3">
+                    <img 
+                      src={menuForm.image_url.startsWith('http') ? menuForm.image_url : `${process.env.REACT_APP_BACKEND_URL}${menuForm.image_url}`}
+                      alt="Aperçu du repas" 
+                      className="w-32 h-32 object-cover rounded-lg"
+                    />
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => e.target.files[0] && handleImageUpload(e.target.files[0])}
+                  className="form-input"
+                />
+                <div className="text-sm text-slate-500 mt-1">
+                  Ajoutez une photo représentative du repas
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button type="submit" className="btn btn-success">
+                  {editingMenu ? 'Modifier le repas' : 'Ajouter le repas'}
+                </button>
+                <button type="button" onClick={resetMenuForm} className="btn btn-secondary">
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Service Form */}
+        {showServiceForm && (
+          <div className="card mb-8 fade-in">
+            <div className="card-header">
+              <h3 className="card-title">
+                {editingService ? 'Modifier le Service' : 'Nouveau Service'}
+              </h3>
+              <button
+                onClick={resetServiceForm}
+                className="btn btn-secondary text-sm"
+              >
+                Annuler
+              </button>
+            </div>
+
+            <form onSubmit={handleServiceSubmit}>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="form-group">
+                  <label className="form-label">Nom du service</label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={serviceForm.nom}
+                    onChange={(e) => setServiceForm({...serviceForm, nom: e.target.value})}
+                    required
+                    placeholder="Décoration d'anniversaire"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Type de prix</label>
+                  <select
+                    className="form-select"
+                    value={serviceForm.prix_type}
+                    onChange={(e) => setServiceForm({...serviceForm, prix_type: e.target.value})}
+                  >
+                    <option value="par_prestation">Prix par prestation</option>
+                    <option value="par_jour">Prix par jour</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">
+                  Prix {serviceForm.prix_type === 'par_jour' ? 'par jour' : 'par prestation'} (€)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  className="form-input"
+                  value={serviceForm.prix}
+                  onChange={(e) => setServiceForm({...serviceForm, prix: e.target.value})}
+                  required
+                  min="0"
+                  placeholder="150.00"
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Description du service</label>
+                <textarea
+                  className="form-textarea"
+                  rows="5"
+                  value={serviceForm.description}
+                  onChange={(e) => setServiceForm({...serviceForm, description: e.target.value})}
+                  required
+                  placeholder="Décoration complète avec thème personnalisé (ballons, guirlandes, centre de table)..."
+                />
+              </div>
+
+              <div className="flex gap-4">
+                <button type="submit" className="btn btn-success">
+                  {editingService ? 'Modifier le service' : 'Ajouter le service'}
+                </button>
+                <button type="button" onClick={resetServiceForm} className="btn btn-secondary">
+                  Annuler
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Lists */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Menus List */}
+          <div className="card">
+            <div className="card-header">
+              <h3 className="card-title">Repas ({menus.length})</h3>
+            </div>
+
+            {menus.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">
+                Aucun repas ajouté
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {menus.map((menu) => (
+                  <div key={menu.id} className="border border-slate-200 rounded-lg p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-lg">{menu.nom}</h4>
+                        <div className="text-sm text-slate-500 mb-2">
+                          <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs mr-2">
+                            {menu.type_repas.replace('_', ' ')}
+                          </span>
+                          <span className="font-medium text-green-600">{menu.prix}€/personne</span>
+                        </div>
+                        <p className="text-slate-600 text-sm whitespace-pre-line">{menu.description}</p>
+                      </div>
+                      
+                      {menu.image_url && (
+                        <img
+                          src={menu.image_url.startsWith('http') ? menu.image_url : `${process.env.REACT_APP_BACKEND_URL}${menu.image_url}`}
+                          alt={menu.nom}
+                          className="w-16 h-16 object-cover rounded ml-4"
+                        />
+                      )}
+                    </div>
+                    
+                    <div className="flex gap-2 mt-3">
+                      <button
+                        onClick={() => handleEditMenu(menu)}
+                        className="btn btn-secondary text-sm px-3 py-1"
+                      >
+                        ✏️ Modifier
+                      </button>
+                      <button
+                        onClick={() => handleDeleteMenu(menu.id)}
+                        className="btn btn-danger text-sm px-3 py-1"
+                      >
+                        🗑️ Supprimer
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Services List */}
+          <div className="card">
+            <div className="card-header">
+              <h3 className="card-title">Services ({services.length})</h3>
+            </div>
+
+            {services.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">
+                Aucun service ajouté
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {services.map((service) => (
+                  <div key={service.id} className="border border-slate-200 rounded-lg p-4">
+                    <div className="mb-2">
+                      <h4 className="font-semibold text-lg">{service.nom}</h4>
+                      <div className="text-sm text-slate-500 mb-2">
+                        <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs mr-2">
+                          {service.prix_type.replace('_', ' ')}
+                        </span>
+                        <span className="font-medium text-green-600">{service.prix}€</span>
+                      </div>
+                      <p className="text-slate-600 text-sm">{service.description}</p>
+                    </div>
+                    
+                    <div className="flex gap-2 mt-3">
+                      <button
+                        onClick={() => handleEditService(service)}
+                        className="btn btn-secondary text-sm px-3 py-1"
+                      >
+                        ✏️ Modifier
+                      </button>
+                      <button
+                        onClick={() => handleDeleteService(service.id)}
+                        className="btn btn-danger text-sm px-3 py-1"
+                      >
+                        🗑️ Supprimer
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const VitrineCustomization = ({ agencyInfo }) => {
   const [activeTab, setActiveTab] = useState('general');
   const [loading, setLoading] = useState(false);
